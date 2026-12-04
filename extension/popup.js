@@ -1,36 +1,57 @@
 const ITEM_URL = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(issues|pull)\/\d+/;
 
-// Read state from the page itself: favicon GitHub sets per state, plus the state badge.
+// Read state from the page itself. The state badge carries an octicon per state; its
+// text is unreliable (issues in a project show the project status, e.g. "Done").
+// GitHub also sets a data: SVG favicon whose fill colour encodes the state.
 function readPageState() {
   const icon = [...document.querySelectorAll('link[rel~="icon"]')].map(l => l.href).join(' ');
-  const badge = document.querySelector(
-    '[data-testid="header-state"], .gh-header-meta .State, span.State, [class*="StateLabel"]'
+  const svg = document.querySelector(
+    '[class*="StateLabel-StateLabel"] svg, span.State svg, [data-testid="header-state"] svg'
   );
-  const label = badge ? (badge.getAttribute('title') || badge.textContent || '') : '';
-  return { icon, label: label.trim() };
+  const octicon = svg ? ([...svg.classList].find(c => /^octicon-/.test(c)) || '') : '';
+  return { icon, octicon };
 }
 
-function classify(icon, label) {
-  const l = label.toLowerCase().replace(/^status:\s*/, '');
-  if (/^merged/.test(l)) return 'merged';
-  if (/^closed/.test(l)) return 'closed';
-  if (/^(open|draft)/.test(l)) return 'open';
-  const i = (icon || '').toLowerCase();
-  if (/merged/.test(i)) return 'merged';
-  if (/(closed|completed|not-planned|skipped)/.test(i)) return 'closed';
-  if (/(open|draft)/.test(i)) return 'open';
+const OCTICON_STATE = {
+  'octicon-git-merge': 'merged',
+  'octicon-issue-closed': 'closed',
+  'octicon-skip': 'closed',               // closed as not planned
+  'octicon-git-pull-request-closed': 'closed',
+  'octicon-issue-opened': 'open',
+  'octicon-git-pull-request': 'open',
+  'octicon-git-pull-request-draft': 'open',
+};
+
+// Favicon fill colours, dark and light theme.
+const PURPLE = ['#c297ff', '#a371f7', '#8250df', '#8957e5'];
+const RED = ['#ff7b72', '#f85149', '#cf222e', '#da3633'];
+const GREEN = ['#56d364', '#3fb950', '#1a7f37', '#2da44e', '#238636'];
+const GRAY = ['#b1bac4', '#8b949e', '#59636e', '#6e7781', '#848d97'];
+
+function classifyIcon(icon, isPull) {
+  const m = decodeURIComponent(icon || '').match(/fill=["']?(#[0-9a-f]{3,8})/i);
+  if (!m) return 'unknown';
+  const c = m[1].toLowerCase();
+  if (PURPLE.includes(c)) return isPull ? 'merged' : 'closed';
+  if (RED.includes(c)) return 'closed';
+  if (GREEN.includes(c)) return 'open';
+  if (GRAY.includes(c)) return isPull ? 'open' : 'closed'; // draft PR vs. not-planned issue
   return 'unknown';
 }
 
+function classify({ octicon, icon }, url) {
+  return OCTICON_STATE[octicon] || classifyIcon(icon, /\/pull\//.test(url));
+}
+
 async function inspect(tab) {
-  let icon = tab.favIconUrl || '', label = '';
+  let info = { icon: tab.favIconUrl || '', octicon: '' };
   if (!tab.discarded) {
     try {
       const [res] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readPageState });
-      if (res?.result) { icon = res.result.icon || icon; label = res.result.label; }
+      if (res?.result) info = { icon: res.result.icon || info.icon, octicon: res.result.octicon };
     } catch (_) { /* tab not scriptable, fall back to favIconUrl */ }
   }
-  return { tab, state: classify(icon, label), icon, label };
+  return { tab, state: classify(info, tab.url), ...info };
 }
 
 async function scan() {
@@ -57,7 +78,7 @@ function row(r, withBox) {
   }
   const st = document.createElement('span'); st.className = `state ${r.state}`; st.textContent = r.state;
   const title = document.createElement('span'); title.textContent = r.tab.title || r.tab.url;
-  title.title = `${r.tab.url}\nlabel: ${r.label || '–'}\nicon: ${r.icon || '–'}`;
+  title.title = `${r.tab.url}\nocticon: ${r.octicon || '–'}`;
   div.append(st, title);
   return div;
 }
