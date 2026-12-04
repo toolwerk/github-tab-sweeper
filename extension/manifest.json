@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub Tab Sweeper",
+  "version": "0.1.0",
+  "description": "Closes tabs of closed issues and merged or closed pull requests.",
+  "permissions": ["tabs", "scripting"],
+  "host_permissions": ["https://github.com/*"],
+  "action": { "default_popup": "popup.html", "default_title": "GitHub Tab Sweeper" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+W" } }
+  }
+}

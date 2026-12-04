@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 380px; margin: 0; padding: 10px; background: #1f1f23; color: #ddd; }
+  h1 { font-size: 14px; margin: 0 0 8px; }
+  .row { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; }
+  .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .state { font-size: 11px; padding: 0 5px; border-radius: 8px; flex: none; }
+  .closed { background: #6e40c9; } .merged { background: #8250df; } .unknown { background: #555; }
+  .muted { color: #888; font-size: 12px; }
+  .bar { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  button { background: #2f81f7; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button:disabled { background: #444; cursor: default; }
+  button.secondary { background: #333; }
+  details { margin-top: 8px; }
+</style>
+</head>
+<body>
+  <h1>GitHub Tab Sweeper</h1>
+  <div id="list" class="muted">Scanning…</div>
+  <details id="unknownBox" hidden><summary class="muted">Undetected (kept open)</summary><div id="unknown"></div></details>
+  <div class="bar">
+    <button id="close" disabled>Close</button>
+    <button id="rescan" class="secondary" title="Reload all GitHub issue/PR tabs, then scan again">Reload &amp; rescan</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
