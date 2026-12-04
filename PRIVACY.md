@@ -4,10 +4,10 @@
 
 GitHub Tab Sweeper does not collect, store or transmit any data.
 
-- The extension runs only when you open its popup.
 - It reads the URLs of your open tabs to find GitHub issue and pull request pages.
+- In the background it updates the number on its toolbar icon when tabs change. It does this with the same local checks as below.
 - On those pages (`https://github.com/*` only) it reads the state badge and the favicon to tell whether the item is open, closed or merged.
-- It closes the tabs you confirm. Nothing else happens.
+- It closes the tabs you confirm in the popup. It never closes tabs on its own.
 
 No data leaves your browser. There is no server, no analytics, no tracking and no third-party code. The extension keeps no settings and stores nothing.
 

@@ -8,6 +8,7 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 
 ## Funktionen
 
+- Das Icon in der Werkzeugleiste zeigt als Zahl, wie viele Tabs geschlossen werden können, und aktualisiert sich, sobald sich Tabs ändern
 - Klick aufs Icon oder **Alt+Shift+W** öffnet eine Liste aller erledigten Issues und PRs in deinen offenen Tabs
 - Oben steht, wie viele der offenen Issue- und PR-Tabs erledigt sind, aufgeteilt nach closed, not planned, merged und PR closed
 - Alles ist vorausgewählt; abwählen, was bleiben soll, dann „Close N tabs“
@@ -61,7 +62,7 @@ Keine Daten verlassen den Browser, es gibt keinen Server und kein Tracking. Deta
 ## Entwicklung
 
 ```
-extension/          die Erweiterung (manifest.json, popup.html, popup.js, icons/)
+extension/          die Erweiterung: shared.js (Erkennung), background.js (Zahl am Icon), popup.html/.js, icons/
 assets/icon.svg     Icon als Vektor
 scripts/make-icons.py   rendert die PNG-Icons (braucht Pillow)
 scripts/screenshots.js  erzeugt die Screenshots in docs/screenshots/
