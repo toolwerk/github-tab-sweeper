@@ -224,7 +224,28 @@ function update() {
   const btn = document.getElementById('close');
   btn.textContent = `Close ${n} tab${n === 1 ? '' : 's'}`;
   btn.disabled = n === 0;
-  document.getElementById('count').textContent = current.size ? `${current.size} GitHub tabs` : '';
+  renderSummary();
+}
+
+// Header: "8 of 11 done" plus a count per state with its icon.
+function renderSummary() {
+  const items = [...current.values()];
+  const done = items.filter(i => DONE.has(i.state));
+  document.getElementById('count').textContent = items.length ? `${done.length} of ${items.length} done` : '';
+  const order = [
+    ['closed', 'issue', 'closed'], ['not-planned', 'issue', 'not planned'],
+    ['merged', 'pull', 'merged'], ['pr-closed', 'pull', 'PR closed'],
+  ];
+  const chips = order.map(([state, kind, label]) => {
+    const n = done.filter(i => i.state === state).length;
+    if (!n) return null;
+    const c = document.createElement('span'); c.className = 'chip';
+    c.append(stateIcon(state, kind), `${n} ${label}`);
+    return c;
+  }).filter(Boolean);
+  const box = document.getElementById('summary');
+  box.replaceChildren(...chips);
+  box.hidden = !chips.length;
 }
 
 function waitLoaded(tabId) {
