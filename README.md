@@ -4,7 +4,7 @@
 
 Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mit einem Klick alle Tabs von geschlossenen Issues und von gemergten oder geschlossenen Pull Requests auf GitHub.
 
-![Popup mit erledigten Issues und PRs](docs/screenshots/popup.png)
+![Icon mit Zahl in der Werkzeugleiste und Popup mit erledigten Issues und PRs](docs/screenshots/overview.png)
 
 ## Funktionen
 

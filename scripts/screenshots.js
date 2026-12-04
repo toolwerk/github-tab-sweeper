@@ -1,4 +1,4 @@
-// Renders docs/screenshots/popup.png and store-1280x800.png: loads the extension in
+// Renders docs/screenshots/popup.png, overview.png and store-1280x800.png: loads the extension in
 // Playwright's Chromium, opens sample tabs from cli/cli and screenshots the popup.
 // Needs playwright-core (npm i -D playwright-core && npx playwright install chromium).
 // The store image comes out at 2x; scale it to 1280x800 afterwards.
@@ -41,6 +41,15 @@ const PROFILE = require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'gts
   await pop.setViewportSize({ width: 460, height: h });
   await pop.screenshot({ path: path.join(OUT, 'popup.png'), deviceScaleFactor: 2 });
   console.log(await pop.evaluate(() => document.body.innerText));
+  const done = await pop.evaluate(() => document.querySelectorAll('#list input[data-key]:checked').length);
+  const ov = await ctx.newPage();
+  await ov.setViewportSize({ width: 760, height: 900 });
+  await ov.goto('file://' + path.join(OUT, 'overview.html'));
+  await ov.evaluate(n => { document.getElementById('n').textContent = n; }, String(done));
+  await ov.waitForFunction(() => document.getElementById('p').complete);
+  const oh = await ov.evaluate(() => Math.ceil(document.body.getBoundingClientRect().height));
+  await ov.setViewportSize({ width: 760, height: oh });
+  await ov.screenshot({ path: path.join(OUT, 'overview.png') });
   const promo = await ctx.newPage();
   await promo.setViewportSize({ width: 1280, height: 800 });
   await promo.goto('file://' + path.join(OUT, 'promo.html'));
