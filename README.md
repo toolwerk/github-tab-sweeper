@@ -4,6 +4,8 @@
 
 Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mit einem Klick alle Tabs von geschlossenen Issues und von gemergten oder geschlossenen Pull Requests auf GitHub.
 
+![Popup mit erledigten Issues und PRs](docs/screenshots/popup.png)
+
 ## Funktionen
 
 - Klick aufs Icon oder **Alt+Shift+W** öffnet eine Liste aller erledigten Issues und PRs in deinen offenen Tabs
@@ -54,6 +56,7 @@ Keine Daten verlassen den Browser, es gibt keinen Server und kein Tracking. Deta
 extension/          die Erweiterung (manifest.json, popup.html, popup.js, icons/)
 assets/icon.svg     Icon als Vektor
 scripts/make-icons.py   rendert die PNG-Icons (braucht Pillow)
+scripts/screenshots.js  erzeugt die Screenshots in docs/screenshots/
 scripts/package.sh      baut dist/github-tab-sweeper-<version>.zip für den Store
 docs/               Veröffentlichung und Texte für den Store-Eintrag
 ```

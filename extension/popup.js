@@ -15,8 +15,8 @@ function readPageState() {
 const OCTICON_STATE = {
   'octicon-git-merge': 'merged',
   'octicon-issue-closed': 'closed',
-  'octicon-skip': 'closed',               // closed as not planned
-  'octicon-git-pull-request-closed': 'closed',
+  'octicon-skip': 'not-planned',
+  'octicon-git-pull-request-closed': 'pr-closed',
   'octicon-issue-opened': 'open',
   'octicon-git-pull-request': 'open',
   'octicon-git-pull-request-draft': 'open',
@@ -33,9 +33,9 @@ function classifyIcon(icon, isPull) {
   if (!m) return 'unknown';
   const c = m[1].toLowerCase();
   if (PURPLE.includes(c)) return isPull ? 'merged' : 'closed';
-  if (RED.includes(c)) return 'closed';
+  if (RED.includes(c)) return 'pr-closed';
   if (GREEN.includes(c)) return 'open';
-  if (GRAY.includes(c)) return isPull ? 'open' : 'closed'; // draft PR vs. not-planned issue
+  if (GRAY.includes(c)) return isPull ? 'open' : 'not-planned'; // draft PR vs. not-planned issue
   return 'unknown';
 }
 
@@ -68,6 +68,16 @@ function waitLoaded(tabId) {
   });
 }
 
+const STATE_LABEL = {
+  closed: 'closed', 'not-planned': 'not planned', 'pr-closed': 'closed', merged: 'merged', unknown: 'unknown',
+};
+
+// "Title by user · Pull Request #12 · owner/repo" -> { text: "#12 Title", repo: "owner/repo" }
+function splitTitle(tab) {
+  const m = (tab.title || '').match(/^(.*?)(?: by [^·]+)? · (?:Issue|Pull Request) #(\d+) · (\S+)$/);
+  return m ? { text: `#${m[2]} ${m[1]}`, repo: m[3] } : { text: tab.title || tab.url, repo: '' };
+}
+
 function row(r, withBox) {
   const div = document.createElement('label');
   div.className = 'row';
@@ -76,8 +86,10 @@ function row(r, withBox) {
     cb.type = 'checkbox'; cb.checked = true; cb.value = r.tab.id;
     div.append(cb);
   }
-  const st = document.createElement('span'); st.className = `state ${r.state}`; st.textContent = r.state;
-  const title = document.createElement('span'); title.textContent = r.tab.title || r.tab.url;
+  const st = document.createElement('span'); st.className = `state ${r.state}`; st.textContent = STATE_LABEL[r.state];
+  const { text, repo } = splitTitle(r.tab);
+  const title = document.createElement('span'); title.className = 'title'; title.textContent = text;
+  if (repo) { const rp = document.createElement('small'); rp.textContent = repo; title.append(rp); }
   title.title = `${r.tab.url}\nocticon: ${r.octicon || '–'}`;
   div.append(st, title);
   return div;
@@ -88,7 +100,7 @@ async function render() {
   const closeBtn = document.getElementById('close');
   list.textContent = 'Scanning…'; closeBtn.disabled = true;
   const results = await scan();
-  const done = results.filter(r => r.state === 'closed' || r.state === 'merged');
+  const done = results.filter(r => r.state !== 'open' && r.state !== 'unknown');
   const unknown = results.filter(r => r.state === 'unknown');
 
   list.replaceChildren();

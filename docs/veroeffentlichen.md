@@ -27,7 +27,7 @@ Brave installiert Erweiterungen direkt aus dem Chrome Web Store. Ein Eintrag dor
    Das legt `dist/github-tab-sweeper-<version>.zip` an.
 3. Im Dashboard „New item“ (beim ersten Mal) bzw. beim Eintrag „Package“ → „Upload new package“ wählen und die ZIP hochladen.
 4. Beim ersten Mal den Eintrag ausfüllen, Texte stehen in [store-eintrag.md](store-eintrag.md):
-   - **Store listing:** Beschreibung, Kategorie „Developer Tools“, Sprache, Icon (`extension/icons/icon-128.png`), mindestens ein Screenshot in 1280×800 oder 640×400
+   - **Store listing:** Beschreibung, Kategorie „Developer Tools“, Sprache, Icon (`extension/icons/icon-128.png`), Screenshot `docs/screenshots/store-1280x800.png`
    - **Privacy:** Zweck in einem Satz, Begründung je Berechtigung, „Does not collect user data“ ankreuzen, Link auf die Datenschutzerklärung (`PRIVACY.md` im öffentlichen Repo, z. B. `https://github.com/toolwerk/github-tab-sweeper/blob/main/PRIVACY.md`)
    - **Distribution:** „Public“ oder „Unlisted“ (nur über den Link auffindbar, gut fürs Team)
 5. „Submit for review“. Die Prüfung dauert meist wenige Tage. Die Berechtigungen `tabs` und Host-Zugriff auf github.com führen oft zu einer etwas längeren Prüfung, die Begründungen sollten deshalb klar sein.
@@ -44,4 +44,4 @@ Für Firefox bräuchte das Manifest eine `browser_specific_settings.gecko.id`, U
 - [ ] Erweiterung entpackt in Brave getestet: geschlossene Issues, „not planned“, gemergte und geschlossene PRs werden erkannt, offene und Drafts nicht
 - [ ] `scripts/package.sh` gelaufen, ZIP enthält `manifest.json` auf oberster Ebene
 - [ ] Repo öffentlich, damit der Link auf `PRIVACY.md` erreichbar ist
-- [ ] Screenshot aktuell
+- [ ] Screenshot aktuell (`scripts/screenshots.js`)
