@@ -1,16 +1,65 @@
 # GitHub Tab Sweeper
 
-Browser extension (Chromium, Manifest V3) that closes the tabs of closed issues and of merged or closed pull requests.
+<img src="extension/icons/icon-128.png" width="64" align="right" alt="">
 
-## How it works
+Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mit einem Klick alle Tabs von geschlossenen Issues und von gemergten oder geschlossenen Pull Requests auf GitHub.
 
-The popup scans every tab whose URL is a GitHub issue or pull request. For each tab it reads the octicon in the state badge on the page and, as a fallback, the colour of the favicon GitHub sets per state. Closed and merged items appear in a list with checkboxes. "Close" closes the checked tabs. Tabs whose state it cannot detect stay open and appear under "Undetected".
+## Funktionen
 
-A tab shows the state from when it was loaded. "Reload & rescan" reloads all issue and PR tabs first.
+- Klick aufs Icon oder **Alt+Shift+W** öffnet eine Liste aller erledigten Issues und PRs in deinen offenen Tabs
+- Alles ist vorausgewählt; abwählen, was bleiben soll, dann „Close N tabs“
+- Offene Issues, offene und Draft-PRs und alle anderen GitHub-Seiten (Listen, Settings, Projects) bleiben offen
+- **Reload & rescan** lädt alle Issue- und PR-Tabs neu, wenn sie noch den Stand von vor dem Schließen zeigen
+- Tabs, deren Status nicht erkannt wird, bleiben offen und stehen unter „Undetected“
 
-## Install (unpacked)
+## Installation
 
-1. Open `brave://extensions` (or `chrome://extensions`)
-2. Turn on "Developer mode"
-3. "Load unpacked" → choose the `extension/` folder
-4. Pin the icon; shortcut: Alt+Shift+W (change it under `brave://extensions/shortcuts`)
+### Aus dem Chrome Web Store
+
+Noch nicht veröffentlicht, siehe [docs/veroeffentlichen.md](docs/veroeffentlichen.md).
+
+### Entpackt aus dem Repo
+
+1. Repo klonen
+2. `brave://extensions` (bzw. `chrome://extensions`) öffnen
+3. Oben rechts **Developer mode** einschalten
+4. **Load unpacked** → den Ordner `extension/` wählen
+5. Icon in der Werkzeugleiste anpinnen
+
+Updates: `git pull`, dann unter `brave://extensions` bei der Erweiterung auf den Pfeil zum Neuladen klicken. Das Tastenkürzel lässt sich unter `brave://extensions/shortcuts` ändern.
+
+## So erkennt die Erweiterung den Status
+
+Die Erweiterung prüft nur Tabs mit Adressen wie `github.com/<owner>/<repo>/issues/<nr>` oder `/pull/<nr>`. Auf diesen Seiten liest sie das Symbol im Status-Badge:
+
+| Symbol | Status | Ergebnis |
+|---|---|---|
+| `issue-closed` | Issue erledigt | schließen |
+| `skip` | Issue „not planned“ | schließen |
+| `git-merge` | PR gemergt | schließen |
+| `git-pull-request-closed` | PR geschlossen | schließen |
+| `issue-opened`, `git-pull-request`, `git-pull-request-draft` | offen | bleibt |
+
+Den Text im Badge wertet sie bewusst nicht aus: Bei Issues in einem GitHub-Projekt steht dort der Projektstatus („Done“, „Backlog“).
+
+Kann sie eine Seite nicht auslesen, etwa weil der Browser den Tab zum Speichersparen entladen hat, nimmt sie die Farbe des Tab-Icons, das GitHub je Status setzt: lila (erledigt oder gemergt), rot (PR geschlossen), grün (offen), grau (bei Issues „not planned“, bei PRs Draft).
+
+## Datenschutz
+
+Keine Daten verlassen den Browser, es gibt keinen Server und kein Tracking. Details: [PRIVACY.md](PRIVACY.md).
+
+## Entwicklung
+
+```
+extension/          die Erweiterung (manifest.json, popup.html, popup.js, icons/)
+assets/icon.svg     Icon als Vektor
+scripts/make-icons.py   rendert die PNG-Icons (braucht Pillow)
+scripts/package.sh      baut dist/github-tab-sweeper-<version>.zip für den Store
+docs/               Veröffentlichung und Texte für den Store-Eintrag
+```
+
+Nach einer Änderung an `extension/` die Erweiterung unter `brave://extensions` neu laden.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE).

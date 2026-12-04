@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <style>
   body { font: 13px system-ui, sans-serif; width: 380px; margin: 0; padding: 10px; background: #1f1f23; color: #ddd; }
-  h1 { font-size: 14px; margin: 0 0 8px; }
+  h1 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  h1 img { width: 20px; height: 20px; }
   .row { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; }
   .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .state { font-size: 11px; padding: 0 5px; border-radius: 8px; flex: none; }
@@ -18,7 +19,7 @@
 </style>
 </head>
 <body>
-  <h1>GitHub Tab Sweeper</h1>
+  <h1><img src="icons/icon-32.png" alt="">GitHub Tab Sweeper</h1>
   <div id="list" class="muted">Scanning…</div>
   <details id="unknownBox" hidden><summary class="muted">Undetected (kept open)</summary><div id="unknown"></div></details>
   <div class="bar">
