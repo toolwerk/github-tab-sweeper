@@ -3,31 +3,49 @@
 <head>
 <meta charset="utf-8">
 <style>
-  body { font: 13px system-ui, sans-serif; width: 380px; margin: 0; padding: 10px; background: #1f1f23; color: #ddd; }
-  h1 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
-  h1 img { width: 20px; height: 20px; }
-  .row { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; }
-    .row span.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .state { font-size: 11px; line-height: 16px; padding: 0 7px; border-radius: 8px; flex: none; color: #fff; font-weight: 500; }
-  .closed, .merged { background: #8250df; } .pr-closed { background: #cf222e; }
-  .not-planned { background: #6e7781; } .unknown { background: #444; }
-  .title small { color: #888; margin-left: 6px; }
-  .muted { color: #888; font-size: 12px; }
-  .bar { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
-  button { background: #2f81f7; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
-  button:disabled { background: #444; cursor: default; }
-  button.secondary { background: #333; }
-  details { margin-top: 8px; }
+  :root { --bg: #1f1f23; --fg: #e6e6ea; --muted: #8b8b95; --line: #34343c; --hover: #2a2a30; }
+  body { font: 13px/1.35 system-ui, sans-serif; width: 460px; margin: 0; background: var(--bg); color: var(--fg); }
+  header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  header img { width: 20px; height: 20px; }
+  header h1 { font-size: 14px; margin: 0; flex: 1; }
+  #count { color: var(--muted); font-size: 12px; }
+  main { max-height: 470px; overflow-y: auto; padding: 4px 6px; }
+  .repo { color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 10px 6px 2px; }
+  .group { padding: 2px 0; border-bottom: 1px solid var(--line); }
+  .group:last-child { border-bottom: 0; }
+  .item { display: grid; grid-template-columns: 16px 16px 1fr; gap: 8px; align-items: start; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
+  .item:hover { background: var(--hover); }
+  .item input { margin: 1px 0 0; }
+  .item.child { margin-left: 22px; position: relative; }
+  .item.child::before { content: ""; position: absolute; left: -12px; top: -4px; height: 16px; width: 9px;
+    border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .item.keep { opacity: .5; cursor: default; }
+  .icon { width: 16px; height: 16px; margin-top: 1px; fill: currentColor; }
+  .icon.closed, .icon.merged { color: #a371f7; }
+  .icon.pr-closed { color: #f85149; }
+  .icon.open { color: #3fb950; }
+  .icon.not-planned, .icon.draft, .icon.unknown { color: #8b949e; }
+  .title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta { color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+  .muted { color: var(--muted); font-size: 12px; padding: 8px 6px; }
+  details { margin: 2px 6px 4px; }
+  details summary { color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 0; }
+  footer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  button { background: #2f81f7; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  button:disabled { background: #3a3a42; color: var(--muted); cursor: default; }
+  button.secondary { background: #33333a; }
 </style>
 </head>
 <body>
-  <h1><img src="icons/icon-32.png" alt="">GitHub Tab Sweeper</h1>
-  <div id="list" class="muted">Scanning…</div>
-  <details id="unknownBox" hidden><summary class="muted">Undetected (kept open)</summary><div id="unknown"></div></details>
-  <div class="bar">
+  <header><img src="icons/icon-32.png" alt=""><h1>GitHub Tab Sweeper</h1><span id="count"></span></header>
+  <main>
+    <div id="list"></div>
+    <details id="unknownBox" hidden><summary>Undetected (kept open)</summary><div id="unknown"></div></details>
+  </main>
+  <footer>
     <button id="close" disabled>Close</button>
-    <button id="rescan" class="secondary" title="Reload all GitHub issue/PR tabs, then scan again">Reload &amp; rescan</button>
-  </div>
+    <button id="rescan" class="secondary" title="Reload all GitHub issue and PR tabs, then scan again">Reload &amp; rescan</button>
+  </footer>
   <script src="popup.js"></script>
 </body>
 </html>

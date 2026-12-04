@@ -17,26 +17,28 @@ const PROFILE = require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'gts
   await p0.goto('chrome://extensions');
   const id = await p0.evaluate(async () => (await chrome.management.getAll()).find(e => e.name === 'GitHub Tab Sweeper').id);
   const urls = [
+    'https://github.com/cli/cli/issues/15174',
+    'https://github.com/cli/cli/pull/15175',
     'https://github.com/cli/cli/issues/14843',
-    'https://github.com/cli/cli/pull/15223',
+    'https://github.com/cli/cli/issues/15231',
+    'https://github.com/cli/cli/pull/15238',
     'https://github.com/cli/cli/issues/15121',
     'https://github.com/cli/cli/issues/15027',
     'https://github.com/cli/cli/pull/15111',
     'https://github.com/cli/cli/pull/15100',
     'https://github.com/cli/cli/pull/15180',
-    'https://github.com/cli/cli/issues/14053',
     'https://github.com/cli/cli/pull/14927',
     'https://github.com/cli/cli/pulls',
   ];
   for (const u of urls) { const p = await ctx.newPage(); await p.goto(u, { waitUntil: 'load' }); }
   await new Promise(r => setTimeout(r, 4000));
   const pop = await ctx.newPage();
-  await pop.setViewportSize({ width: 400, height: 600 });
+  await pop.setViewportSize({ width: 460, height: 600 });
   await pop.goto(`chrome-extension://${id}/popup.html`);
-  await pop.waitForFunction(() => !document.getElementById('list').textContent.includes('Scanning'));
+  await pop.waitForFunction(() => document.getElementById('list').textContent && !document.getElementById('list').textContent.includes('Scanning'));
   await pop.evaluate(() => { const d = document.getElementById('unknownBox'); if (d) d.open = true; });
   const h = await pop.evaluate(() => document.body.scrollHeight);
-  await pop.setViewportSize({ width: 400, height: h });
+  await pop.setViewportSize({ width: 460, height: h });
   await pop.screenshot({ path: path.join(OUT, 'popup.png'), deviceScaleFactor: 2 });
   console.log(await pop.evaluate(() => document.body.innerText));
   const promo = await ctx.newPage();

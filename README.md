@@ -10,6 +10,9 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 
 - Klick aufs Icon oder **Alt+Shift+W** öffnet eine Liste aller erledigten Issues und PRs in deinen offenen Tabs
 - Alles ist vorausgewählt; abwählen, was bleiben soll, dann „Close N tabs“
+- Issues und ihre PRs stehen zusammen: das Issue oben, verknüpfte PRs eingerückt darunter. Das Häkchen am Issue wählt die ganze Gruppe an oder ab
+- Ist ein Teil der Gruppe noch offen (etwa das Issue zu einem gemergten PR), steht er ausgegraut mit „stays open“ dabei und bleibt offen
+- Titel auf bis zu zwei Zeilen, Status als GitHub-Symbol; ein Emoji vorne im Tab-Titel wird im Popup weggelassen
 - Offene Issues, offene und Draft-PRs und alle anderen GitHub-Seiten (Listen, Settings, Projects) bleiben offen
 - **Reload & rescan** lädt alle Issue- und PR-Tabs neu, wenn sie noch den Stand von vor dem Schließen zeigen
 - Tabs, deren Status nicht erkannt wird, bleiben offen und stehen unter „Undetected“
@@ -46,6 +49,10 @@ Den Text im Badge wertet sie bewusst nicht aus: Bei Issues in einem GitHub-Proje
 
 Kann sie eine Seite nicht auslesen, etwa weil der Browser den Tab zum Speichersparen entladen hat, nimmt sie die Farbe des Tab-Icons, das GitHub je Status setzt: lila (erledigt oder gemergt), rot (PR geschlossen), grün (offen), grau (bei Issues „not planned“, bei PRs Draft).
 
+### Verknüpfungen
+
+Welche PRs zu einem Issue gehören, liest die Erweiterung ebenfalls von der Seite: auf der Issue-Seite aus dem Bereich „Development“, auf der PR-Seite aus der Seitenleiste mit den Issues, die der PR schließt. Beide Richtungen zählen. Gruppiert wird nur, was als Tab offen ist.
+
 ## Datenschutz
 
 Keine Daten verlassen den Browser, es gibt keinen Server und kein Tracking. Details: [PRIVACY.md](PRIVACY.md).
@@ -65,4 +72,4 @@ Nach einer Änderung an `extension/` die Erweiterung unter `brave://extensions` 
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, siehe [LICENSE](LICENSE). Die Status-Symbole sind [Octicons](https://github.com/primer/octicons) von GitHub (MIT).
