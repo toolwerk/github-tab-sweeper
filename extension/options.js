@@ -96,8 +96,14 @@ async function saveIcon(repo, sym) {
 // Two groups: the repositories with a symbol of your own, and the ones that only appear because a tab is open
 // (they get the automatic symbol, dimmed). Removing an entry moves a repository from the first group to the second
 // as long as a tab of it is open.
+// Every repository with a github.com tab open, not only issues and pull requests.
+async function openRepos() {
+  const repos = (await chrome.tabs.query({ url: 'https://github.com/*' })).map(t => repoOfUrl(t.url)).filter(Boolean);
+  return [...new Map(repos.map(r => [r.toLowerCase(), r])).values()];
+}
+
 async function renderRepos() {
-  const open = [...new Map((await itemTabs()).map(t => parseItem(t.url).repo).map(r => [r.toLowerCase(), r])).values()];
+  const open = await openRepos();
   const mine = Object.keys(repoIcons).map(k => open.find(r => r.toLowerCase() === k) || k);
   const auto = open.filter(r => !repoIcons[r.toLowerCase()]);
   const byName = (a, b) => a.localeCompare(b);
@@ -131,6 +137,7 @@ async function renderRepos() {
       auto.sort(byName).map(r => row(r, ''))));
   }
   document.getElementById('repos').replaceChildren(...parts);
+  if (picker && !picker.anchor.isConnected) closePicker();
 }
 
 // Adding a repository that is not open in a tab. The button stays off until the name is valid.
@@ -171,4 +178,23 @@ chrome.storage.sync.get({ statusFavicon: false, repoIcon: false, titleNumber: fa
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
   renderRepos();
+});
+
+// The list follows the tabs: new, changed and closed tabs update it, without flicker when the repositories stay the same.
+let lastOpen = '';
+let refreshTimer = null;
+function refreshOpen() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(async () => {
+    const sig = (await openRepos()).map(r => r.toLowerCase()).sort().join('|');
+    if (sig !== lastOpen) { lastOpen = sig; renderRepos(); }
+  }, 300);
+}
+chrome.tabs.onCreated.addListener(refreshOpen);
+chrome.tabs.onRemoved.addListener(refreshOpen);
+chrome.tabs.onUpdated.addListener((id, info) => { if (info.url || info.status === 'complete') refreshOpen(); });
+// Changes made elsewhere (another settings tab, another profile through sync) show up here too.
+chrome.storage.onChanged.addListener(c => {
+  if (c.repoIcons) { repoIcons = cleanIcons(c.repoIcons.newValue); renderRepos(); }
+  for (const id of SWITCHES) if (c[id]) document.getElementById(id).checked = c[id].newValue === true;
 });

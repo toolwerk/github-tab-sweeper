@@ -111,3 +111,15 @@ const isEmojiSymbol = s => {
   return g.length === 1 && /\p{Extended_Pictographic}/u.test(g[0].segment);
 };
 const cleanIcons = icons => Object.fromEntries(Object.entries(icons || {}).filter(([, v]) => isEmojiSymbol(v)));
+
+// "owner/repo" of any github.com page that belongs to a repository (code, actions, pull request list, ...), else null.
+// First path segments that are GitHub's own pages and not an owner are skipped.
+const NOT_AN_OWNER = new Set(['settings', 'orgs', 'organizations', 'users', 'notifications', 'marketplace', 'explore', 'topics',
+  'sponsors', 'apps', 'features', 'pricing', 'login', 'logout', 'join', 'new', 'issues', 'pulls', 'search', 'codespaces', 'dashboard',
+  'account', 'enterprises', 'about', 'collections', 'trending', 'readme', 'security', 'sessions', 'signup', 'customer-stories',
+  'contact', 'site', 'git-guides', 'resources', 'solutions', 'team', 'enterprise', 'models', 'copilot', 'watching', 'stars',
+  'discussions', 'projects', 'password_reset', 'password_reset_confirmation', 'assets', 'login-callback', 'sponsors']);
+function repoOfUrl(url) {
+  const m = (url || '').match(/^https:\/\/github\.com\/([^/?#]+)\/([^/?#]+)/);
+  return m && !NOT_AN_OWNER.has(m[1].toLowerCase()) ? `${m[1]}/${m[2]}` : null;
+}

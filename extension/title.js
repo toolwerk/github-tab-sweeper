@@ -15,13 +15,19 @@
   function update() {
     if (!chrome.runtime?.id) return; // extension was reloaded: this copy is orphaned
     const item = parseItem(location.href);
-    const prefix = item ? (cfg.repoIcon && repoSymbol(item.repo, cfg.repoIcons) ? `${repoSymbol(item.repo, cfg.repoIcons)} ` : '') + (cfg.titleNumber ? `#${item.number} ` : '') : '';
+    const repo = item ? item.repo : repoOfUrl(location.href);
+    const sym = cfg.repoIcon && repo ? repoSymbol(repo, cfg.repoIcons) : '';
+    const prefix = (sym ? `${sym} ` : '') + (item && cfg.titleNumber ? `#${item.number} ` : '');
     if (!prefix) return restore();
     let base = document.title;
     if (root.dataset.tsApplied !== undefined && base === root.dataset.tsApplied) base = root.dataset.tsOriginal; // our own title: start from GitHub's again
-    base = base.replace(new RegExp(`^(?:(?:\\S+ )?#${item.number} )+`), ''); // a prefix with the number from an older version or the userscript
-    const m = base.match(/^(.*?)(?: by [^·]+)? · (?:Issue|Pull Request) #\d+ · \S+$/);
-    const next = prefix + (m ? m[1] : base);
+    let clean = base;
+    if (item) {
+      base = base.replace(new RegExp(`^(?:(?:\\S+ )?#${item.number} )+`), ''); // a prefix with the number from an older version or the userscript
+      const m = base.match(/^(.*?)(?: by [^·]+)? · (?:Issue|Pull Request) #\d+ · \S+$/);
+      clean = m ? m[1] : base;
+    }
+    const next = prefix + clean;
     root.dataset.tsOriginal = base;
     root.dataset.tsApplied = next;
     if (document.title !== next) document.title = next;
