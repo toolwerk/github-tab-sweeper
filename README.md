@@ -15,6 +15,7 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 - Issues und ihre PRs stehen zusammen: das Issue oben, verknüpfte PRs eingerückt darunter. Das Häkchen am Issue wählt die ganze Gruppe an oder ab
 - Ist ein Teil der Gruppe noch offen (etwa das Issue zu einem gemergten PR), steht er ausgegraut mit „stays open“ dabei und bleibt offen
 - Titel auf bis zu zwei Zeilen, Status als GitHub-Symbol; ein Emoji vorne im Tab-Titel wird im Popup weggelassen
+- Optional zeigt der Tab auf Issue- und PR-Seiten das Status-Symbol in hellen Farben statt des GitHub-Icons, damit der Status auch in schmalen Tab-Leisten erkennbar bleibt. Abschaltbar im Popup unter „Status icon in tab“
 - Helles und dunkles Design, je nach Einstellung des Browsers
 - Offene Issues, offene und Draft-PRs und alle anderen GitHub-Seiten (Listen, Settings, Projects) bleiben offen
 - **Reload & rescan** lädt alle Issue- und PR-Tabs neu, wenn sie noch den Stand von vor dem Schließen zeigen
@@ -66,6 +67,7 @@ Keine Daten verlassen den Browser, es gibt keinen Server und kein Tracking. Deta
 extension/              die Erweiterung, ohne Abhängigkeiten und ohne Build-Schritt
   shared.js             Erkennung von Status und Verknüpfungen
   background.js         Zahl am Icon
+  favicon.js            Status-Symbol als Tab-Icon (Content-Script)
   popup.html, popup.js  Liste und Schließen
 assets/icon.svg         Icon als Vektor
 scripts/make-icons.py   rendert die PNG-Icons (braucht Pillow)

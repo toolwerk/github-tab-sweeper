@@ -105,9 +105,14 @@ Reads the URLs of open tabs to find GitHub issue and pull request pages, shows t
 Reads the state badge (open, closed, merged) and the linked issues or pull requests on those GitHub pages. Nothing on the page is changed.
 ```
 
+**storage**
+```
+Remembers one setting: whether the tab icon of issue and pull request pages shows the state symbol. Stored in the browser, never sent anywhere.
+```
+
 **Host permission (https://github.com/*)**
 ```
-The state is read only on GitHub issue and pull request pages. No other site is accessed.
+The state is read only on GitHub issue and pull request pages, where the tab icon is replaced by the state symbol. No other site is accessed.
 ```
 
 **Remote code:** „No, I am not using remote code“
