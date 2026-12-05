@@ -3,6 +3,7 @@
   "private": true,
   "description": "Tooling for screenshots and packaging; the extension itself has no dependencies.",
   "scripts": {
+    "icons": "node scripts/make-icons.js",
     "screenshots": "node scripts/screenshots.js",
     "package": "scripts/package.sh",
     "store-fields": "python3 scripts/store-fields.py"

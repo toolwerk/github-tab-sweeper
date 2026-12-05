@@ -68,7 +68,7 @@ extension/              die Erweiterung, ohne Abhängigkeiten und ohne Build-Sch
   background.js         Zahl am Icon
   popup.html, popup.js  Liste und Schließen
 assets/icon.svg         Icon als Vektor
-scripts/make-icons.py   rendert die PNG-Icons (braucht Pillow)
+scripts/make-icons.js   rendert die PNG-Icons aus assets/icon.svg (braucht Playwright)
 scripts/screenshots.js  Screenshots fürs README und Bilder für den Store (braucht Playwright)
 scripts/package.sh      baut dist/github-tab-sweeper-<version>.zip für den Store
 store/                  Bilder und Texte für den Chrome Web Store
