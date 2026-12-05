@@ -15,7 +15,7 @@
   function update() {
     if (!chrome.runtime?.id) return; // extension was reloaded: this copy is orphaned
     const item = parseItem(location.href);
-    const prefix = item ? (cfg.repoIcon ? `${repoSymbol(item.repo, cfg.repoIcons)} ` : '') + (cfg.titleNumber ? `#${item.number} ` : '') : '';
+    const prefix = item ? (cfg.repoIcon && repoSymbol(item.repo, cfg.repoIcons) ? `${repoSymbol(item.repo, cfg.repoIcons)} ` : '') + (cfg.titleNumber ? `#${item.number} ` : '') : '';
     if (!prefix) return restore();
     let base = document.title;
     if (root.dataset.tsApplied !== undefined && base === root.dataset.tsApplied) base = root.dataset.tsOriginal; // our own title: start from GitHub's again

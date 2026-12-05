@@ -15,18 +15,33 @@ const PICK = [
   ['⚙️','gear settings config zahnrad einstellungen'],['🧩','puzzle plugin extension baustein'],['🔌','plug api stecker'],['🔒','lock security schloss sicher'],
   ['🔑','key schlüssel auth'],['🛡️','shield schild security'],['🛒','cart shop warenkorb einkauf'],['💼','briefcase business aktentasche'],['🧾','receipt invoice rechnung beleg'],
   ['📜','scroll certificate urkunde ausweis'],['📚','books docs wiki bücher dokumentation'],['📝','memo note notiz'],['📁','folder ordner'],['📌','pin pinned merken'],
-  ['🏷️','label tag'],['📊','chart statistik diagramm'],['📈','growth wachstum chart'],['📱','phone mobile handy app'],['🖥️','desktop computer monitor server'],
+  ['🏷️','label tag'],['📊','chart statistik diagramm report bericht'],['📈','growth wachstum chart'],['📱','phone mobile handy app'],['🖥️','desktop computer monitor server'],
   ['💻','laptop code computer'],['🌐','globe web internet welt'],['🌍','earth world erde'],['🗺️','map karte geo'],['🤖','robot ai agent roboter ki'],
   ['🧪','test tube prototype labor versuch'],['🧮','abacus calculation berechnung rechnen'],['🎨','art design palette farbe'],['🎧','headphones support kopfhörer'],
   ['🎮','game spiel controller'],['🚀','rocket launch release start'],['📦','package paket box'],['🗄️','cabinet database datenbank archiv'],['✉️','mail letter brief'],
-  ['🔔','bell notification glocke'],['🔍','search magnifier lupe suche find'],['🔊','speaker sound lautsprecher ton'],['🧱','brick bausteine wall'],['🧊','ice cube würfel 3d'],
+  ['🔔','bell notification glocke alarm'],['🔍','search magnifier lupe suche find'],['🔊','speaker sound lautsprecher ton'],['🧱','brick bausteine wall'],['🧊','ice cube würfel 3d'],
   ['🐘','elephant elefant php laravel'],['✅','check done test erledigt haken'],['⚖️','scales law compliance recht waage'],['🔄','refresh update sync aktualisieren'],
   ['🌡️','thermometer heizung temperatur'],['🧹','broom sweep clean besen fegen aufräumen kehren'],['🗑️','trash wastebasket bin delete papierkorb müll löschen'],
   ['🎯','target goal ziel'],['💡','idea bulb idee glühbirne'],['🕒','clock time uhr zeit'],['🚦','traffic light ampel'],['☕','coffee kaffee'],['🍎','apple apfel'],
   ['🐍','snake python schlange'],['🦀','crab rust krabbe'],['🐧','penguin linux pinguin'],['🦄','unicorn einhorn'],['👀','eyes review augen'],['🧠','brain gehirn'],
+  ['📅','calendar kalender termin date datum'],['⏰','alarm clock wecker timer'],['💰','money geld finance finanzen'],
+  ['👥','team users people leute kunden customer'],['🛰️','satellite satellit gps'],['🏥','hospital health gesundheit'],
 ];
 const segs = s => [...new Intl.Segmenter().segment(s)].map(g => g.segment);
 const isEmoji = g => /\p{Extended_Pictographic}/u.test(g);
+
+// Suggestion for a repository: the name rules from shared.js, then the search words of the picker
+// (words of three letters or more, "alarm" finds 🔔). null when nothing fits.
+function suggest(repo) {
+  const bySuffix = suggestSymbol(repo);
+  if (bySuffix) return bySuffix;
+  const tokens = repo.split('/')[1].toLowerCase().split(/[^a-zäöüß0-9]+/).filter(t => t.length >= 3);
+  for (const t of tokens) {
+    const hit = PICK.find(([, k]) => k.split(' ').some(w => w === t || w.startsWith(t)));
+    if (hit) return hit[0];
+  }
+  return null;
+}
 
 let picker = null;
 function closePicker() { picker?.remove(); picker = null; }
@@ -91,8 +106,8 @@ async function renderRepos() {
     const el = document.createElement('div'); el.className = 'reporow';
     const name = Object.assign(document.createElement('span'), { className: 'name', textContent: repo });
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'emojibtn' + (own ? '' : ' auto');
-    btn.textContent = own || autoSymbol(repo); btn.title = 'Choose a symbol';
-    btn.onclick = () => openPicker(btn, async sym => { await saveIcon(repo, sym); renderRepos(); }, suggestSymbol(repo));
+    btn.textContent = own || '🙂'; btn.title = 'Choose a symbol';
+    btn.onclick = () => openPicker(btn, async sym => { await saveIcon(repo, sym); renderRepos(); }, suggest(repo));
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕';
     del.title = 'Remove this symbol'; del.style.visibility = own ? 'visible' : 'hidden';
     del.onclick = async () => { await saveIcon(repo, ''); renderRepos(); };
@@ -108,11 +123,11 @@ async function renderRepos() {
   };
 
   const parts = [];
-  parts.push(group('Your symbols', mine.length ? '' : 'None yet. Click a symbol below, or use the form, to choose one.',
+  parts.push(group('Your symbols', mine.length ? '' : 'None yet. Click the 🙂 of a repository below, or use the form, to choose one.',
     mine.sort(byName).map(r => row(r, repoIcons[r.toLowerCase()]))));
   if (auto.length) {
-    parts.push(group('Open in a tab, with an automatic symbol',
-      'These are listed only because a tab of them is open. They have no symbol of your own; the dimmed one is picked automatically and stays the same for the same name. Click it to choose your own.',
+    parts.push(group('Open in a tab, no symbol yet',
+      'These are listed only because a tab of them is open, so you can give them a symbol. Without one, their tab titles stay as they are.',
       auto.sort(byName).map(r => row(r, ''))));
   }
   document.getElementById('repos').replaceChildren(...parts);
@@ -125,20 +140,24 @@ let addChoice = null;
 const repoName = () => addRepo.value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, '');
 const validRepo = r => /^[^/\s]+\/[^/\s]+$/.test(r);
 function updateAdd() {
-  const r = repoName(), ok = validRepo(r);
-  addBtn.disabled = !ok;
-  addMsg.textContent = r && !ok ? 'Enter the repository as owner/repo, for example toolwerk/github-tab-sweeper.' : '';
-  addPick.textContent = addChoice || (ok ? (suggestSymbol(r) || autoSymbol(r)) : '🙂');
+  const r = repoName(), ok = validRepo(r), sym = ok ? (addChoice || suggest(r)) : null;
+  addBtn.disabled = !ok || !sym;
+  addMsg.className = 'hint' + (r && !ok ? ' err' : '');
+  addMsg.textContent = r && !ok ? 'Enter the repository as owner/repo, for example toolwerk/github-tab-sweeper.'
+    : ok && !sym ? 'No suggestion for this name. Choose a symbol with the 🙂 button.' : '';
+  addPick.textContent = sym || '🙂';
   addPick.classList.toggle('auto', !addChoice);
 }
 addRepo.oninput = updateAdd;
-addPick.onclick = () => openPicker(addPick, sym => { addChoice = sym; updateAdd(); }, validRepo(repoName()) ? suggestSymbol(repoName()) : null);
+addPick.onclick = () => openPicker(addPick, sym => { addChoice = sym; updateAdd(); }, validRepo(repoName()) ? suggest(repoName()) : null);
 
 document.getElementById('repoAdd').onsubmit = async e => {
   e.preventDefault();
   const repo = repoName();
   if (!validRepo(repo)) return;
-  await saveIcon(repo, addChoice || suggestSymbol(repo) || autoSymbol(repo));
+  const sym = addChoice || suggest(repo);
+  if (!sym) return;
+  await saveIcon(repo, sym);
   addChoice = null; e.target.reset(); updateAdd(); renderRepos();
 };
 updateAdd();

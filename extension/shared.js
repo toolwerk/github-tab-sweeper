@@ -83,23 +83,9 @@ const OCTICONS = {
   'skip': ["M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm9.78-2.22-5.5 5.5a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l5.5-5.5a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"],
 };
 
-// Symbol per repository: the user's own pick (storage key repoIcons, "owner/repo" lower case),
-// otherwise a fixed one from this list, derived from the repository name.
-const REPO_PALETTE = [
-  '⭐', '🔥', '💧', '🌿', '🌀', '⚡', '🔷', '🔶',
-  '🐙', '🦊', '🐳', '🐝', '🦉', '🐢', '🦋', '🐞',
-  '🌙', '☀️', '❄️', '🌈', '🪐', '🌵', '🍄', '🌸',
-  '🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '🟤', '⚫',
-];
-
-function autoSymbol(repo) {
-  let h = 0;
-  for (const c of repo.split('/')[1].toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return REPO_PALETTE[h % REPO_PALETTE.length];
-}
-
+// Symbol per repository: only the one the user picked (storage key repoIcons, "owner/repo" lower case), otherwise none.
 function repoSymbol(repo, icons) {
-  return (icons || {})[repo.toLowerCase()] || autoSymbol(repo);
+  return (icons || {})[repo.toLowerCase()] || '';
 }
 
 // Suggestion for a repository by keywords in its name, or null. Only offered when adding a repository.
