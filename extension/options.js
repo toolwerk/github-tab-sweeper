@@ -78,26 +78,44 @@ async function saveIcon(repo, sym) {
   await chrome.storage.sync.set({ repoIcons });
 }
 
-// Repositories of the open tabs plus those with an entry. A repository without an entry shows its automatic symbol, dimmed.
+// Two groups: the repositories with a symbol of your own, and the ones that only appear because a tab is open
+// (they get the automatic symbol, dimmed). Removing an entry moves a repository from the first group to the second
+// as long as a tab of it is open.
 async function renderRepos() {
-  const open = (await itemTabs()).map(t => parseItem(t.url).repo);
-  const shown = new Map();
-  for (const r of [...open, ...Object.keys(repoIcons)]) if (!shown.has(r.toLowerCase())) shown.set(r.toLowerCase(), r);
-  const rows = [...shown.values()].sort((a, b) => a.localeCompare(b)).map(repo => {
-    const own = repoIcons[repo.toLowerCase()];
-    const row = document.createElement('div'); row.className = 'reporow';
-    const name = document.createElement('span'); name.className = 'name'; name.textContent = repo;
-    if (!own) name.append(Object.assign(document.createElement('span'), { className: 'tag', textContent: 'automatic' }));
+  const open = [...new Map((await itemTabs()).map(t => parseItem(t.url).repo).map(r => [r.toLowerCase(), r])).values()];
+  const mine = Object.keys(repoIcons).map(k => open.find(r => r.toLowerCase() === k) || k);
+  const auto = open.filter(r => !repoIcons[r.toLowerCase()]);
+  const byName = (a, b) => a.localeCompare(b);
+
+  const row = (repo, own) => {
+    const el = document.createElement('div'); el.className = 'reporow';
+    const name = Object.assign(document.createElement('span'), { className: 'name', textContent: repo });
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'emojibtn' + (own ? '' : ' auto');
     btn.textContent = own || autoSymbol(repo); btn.title = 'Choose a symbol';
     btn.onclick = () => openPicker(btn, async sym => { await saveIcon(repo, sym); renderRepos(); }, suggestSymbol(repo));
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕';
-    del.title = 'Remove, back to the automatic symbol'; del.style.visibility = own ? 'visible' : 'hidden';
+    del.title = 'Remove this symbol'; del.style.visibility = own ? 'visible' : 'hidden';
     del.onclick = async () => { await saveIcon(repo, ''); renderRepos(); };
-    row.append(name, btn, del);
-    return row;
-  });
-  document.getElementById('repos').replaceChildren(...rows);
+    el.append(name, btn, del);
+    return el;
+  };
+  const group = (title, note, rows) => {
+    const g = document.createElement('div');
+    g.append(Object.assign(document.createElement('h3'), { className: 'subhead', textContent: title }));
+    if (note) g.append(Object.assign(document.createElement('p'), { className: 'hint', textContent: note }));
+    g.append(...rows);
+    return g;
+  };
+
+  const parts = [];
+  parts.push(group('Your symbols', mine.length ? '' : 'None yet. Click a symbol below, or use the form, to choose one.',
+    mine.sort(byName).map(r => row(r, repoIcons[r.toLowerCase()]))));
+  if (auto.length) {
+    parts.push(group('Open in a tab, with an automatic symbol',
+      'These are listed only because a tab of them is open. They have no symbol of your own; the dimmed one is picked automatically and stays the same for the same name. Click it to choose your own.',
+      auto.sort(byName).map(r => row(r, ''))));
+  }
+  document.getElementById('repos').replaceChildren(...parts);
 }
 
 // Adding a repository that is not open in a tab. The button stays off until the name is valid.
