@@ -10,7 +10,7 @@ const STATE_ICON = {
   draft: 'git-pull-request-draft',
 };
 
-let enabled = true;
+let enabled = false; // opt-in, see options page
 let hidden = null; // the page's own icon links, kept while ours is shown
 
 function ourLink() { return document.getElementById(FAVICON_ID); }
@@ -32,6 +32,7 @@ function show(href) {
 }
 
 function update() {
+  if (!chrome.runtime?.id) return; // extension was reloaded: this copy is orphaned
   const item = parseItem(location.href);
   const { octicon } = item && enabled ? readPageState() : {};
   const state = OCTICON_STATE[octicon];
@@ -48,5 +49,5 @@ const schedule = () => { clearTimeout(timer); timer = setTimeout(update, 150); }
 new MutationObserver(schedule).observe(document.head, { childList: true, subtree: true });
 new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
 
-chrome.storage.sync.get({ statusFavicon: true }).then(v => { enabled = v.statusFavicon; update(); });
-chrome.storage.onChanged.addListener(c => { if (c.statusFavicon) { enabled = c.statusFavicon.newValue !== false; update(); } });
+chrome.storage.sync.get({ statusFavicon: false }).then(v => { enabled = v.statusFavicon; update(); });
+chrome.storage.onChanged.addListener(c => { if (c.statusFavicon) { enabled = c.statusFavicon.newValue === true; update(); } });

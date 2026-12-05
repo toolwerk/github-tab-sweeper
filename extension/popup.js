@@ -23,7 +23,7 @@ function cleanTitle(tab) {
   let t = tab.title || tab.url;
   const m = t.match(/^(.*?)(?: by [^·]+)? · (?:Issue|Pull Request) #\d+ · \S+$/);
   if (m) t = m[1];
-  return t.replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '') || t;
+  return t.replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '').replace(/^#\d+\s+/, '') || t;
 }
 
 async function inspect(tab) {
@@ -99,10 +99,21 @@ function itemEl(it, child) {
 
 let current = new Map();
 
+// While tabs are scanned or reloaded the old numbers would be wrong: clear count and chips, lock the buttons.
+// render() fills everything in again when it is done.
+function busy(text) {
+  document.getElementById('list').replaceChildren(Object.assign(document.createElement('div'), { className: 'muted', textContent: text }));
+  document.getElementById('count').textContent = text;
+  document.getElementById('summary').hidden = true;
+  document.getElementById('unknownBox').hidden = true;
+  document.getElementById('close').textContent = 'Close';
+  document.getElementById('close').disabled = true;
+  document.getElementById('rescan').disabled = true;
+}
+
 async function render() {
   const list = document.getElementById('list');
-  list.replaceChildren(Object.assign(document.createElement('div'), { className: 'muted', textContent: 'Scanning…' }));
-  document.getElementById('close').disabled = true;
+  busy('Scanning…');
   current = await scan();
   const groups = buildGroups(current);
   const unknown = [...current.values()].filter(i => i.state === 'unknown');
@@ -138,6 +149,7 @@ async function render() {
   const ubox = document.getElementById('unknownBox');
   ubox.hidden = !unknown.length;
   document.getElementById('unknown').replaceChildren(...unknown.map(i => itemEl(i, false)));
+  document.getElementById('rescan').disabled = false;
   update();
 }
 
@@ -192,14 +204,26 @@ document.getElementById('close').onclick = async () => {
 };
 
 document.getElementById('rescan').onclick = async () => {
-  document.getElementById('list').textContent = 'Reloading tabs…';
+  busy('Reloading tabs…');
   const tabs = await itemTabs();
   await Promise.all(tabs.map(t => { const p = waitLoaded(t.id); chrome.tabs.reload(t.id); return p; }));
   render();
 };
 
-const faviconBox = document.getElementById('favicon');
-chrome.storage.sync.get({ statusFavicon: true }).then(v => { faviconBox.checked = v.statusFavicon; });
-faviconBox.onchange = () => chrome.storage.sync.set({ statusFavicon: faviconBox.checked });
+// Opens the settings with the repository of the tab you came from, so its row is highlighted there.
+document.getElementById('settings').onclick = async () => {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const repo = repoOfUrl(tab?.url);
+  const base = chrome.runtime.getURL('options.html');
+  const url = repo ? `${base}#${encodeURIComponent(repo)}` : base;
+  const [existing] = await chrome.tabs.query({ url: `${base}*` });
+  if (existing) {
+    await chrome.tabs.update(existing.id, { url, active: true });
+    await chrome.windows.update(existing.windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url });
+  }
+  window.close();
+};
 
 render();

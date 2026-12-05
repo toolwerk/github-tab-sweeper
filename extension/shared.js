@@ -82,3 +82,44 @@ const OCTICONS = {
   'issue-opened': ["M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z", "M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"],
   'skip': ["M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm9.78-2.22-5.5 5.5a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l5.5-5.5a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042Z"],
 };
+
+// Symbol per repository: only the one the user picked (storage key repoIcons, "owner/repo" lower case), otherwise none.
+function repoSymbol(repo, icons) {
+  return (icons || {})[repo.toLowerCase()] || '';
+}
+
+// Suggestion for a repository by keywords in its name, or null. Only offered when adding a repository.
+const NAME_HINTS = [
+  [/security|auth|crypto|vault/, '🔒'], [/plugin|extension|addon/, '🧩'], [/doc|wiki|knowledge|guide/, '📚'],
+  [/test|(^|[-_])qa([-_]|$)/, '✅'], [/design|theme|style|css|(^|[-_])ui([-_]|$)/, '🎨'], [/docker|k8s|infra|deploy|devops|server/, '🐳'],
+  [/mobile|ios|android|phone/, '📱'], [/shop|store|pay|billing|invoice|rechnung/, '🛒'], [/mail|chat|message|slack/, '✉️'],
+  [/(^|[-_])ai([-_]|$)|agent|llm|gpt|claude|ml/, '🤖'], [/data|(^|[-_])db([-_]|$)|sql|postgres|mysql/, '🗄️'],
+  [/(^|[-_])api([-_]|$)/, '🔌'], [/tool|cli|util|script/, '🔧'], [/config|dotfiles|setting/, '⚙️'],
+  [/map|geo|route/, '🗺️'], [/game|play/, '🎮'], [/build|release|(^|[-_])ci([-_]|$)/, '🏗️'],
+  [/web|site|www|frontend|landing/, '🌐'], [/app|service|backend/, '📦'],
+];
+
+function suggestSymbol(name) {
+  const n = (name.includes('/') ? name.split('/')[1] : name).toLowerCase();
+  const hit = n && NAME_HINTS.find(([re]) => re.test(n));
+  return hit ? hit[1] : null;
+}
+
+// A repository symbol is exactly one emoji. Entries with text (older versions allowed it) are dropped.
+const isEmojiSymbol = s => {
+  const g = [...new Intl.Segmenter().segment(String(s ?? '').trim())];
+  return g.length === 1 && /\p{Extended_Pictographic}/u.test(g[0].segment);
+};
+const cleanIcons = icons => Object.fromEntries(Object.entries(icons || {}).filter(([, v]) => isEmojiSymbol(v)));
+
+// "owner/repo" of any github.com page that belongs to a repository (code, actions, pull request list, ...), else null.
+// First path segments that are GitHub's own pages and not an owner are skipped.
+const NOT_AN_OWNER = new Set(['settings', 'orgs', 'organizations', 'users', 'notifications', 'marketplace', 'explore', 'topics',
+  'sponsors', 'apps', 'features', 'pricing', 'login', 'logout', 'join', 'new', 'issues', 'pulls', 'search', 'codespaces', 'dashboard',
+  'account', 'enterprises', 'about', 'collections', 'trending', 'readme', 'security', 'sessions', 'signup', 'customer-stories',
+  'contact', 'site', 'git-guides', 'resources', 'solutions', 'team', 'enterprise', 'models', 'copilot', 'watching', 'stars',
+  'discussions', 'projects', 'password_reset', 'password_reset_confirmation', 'assets', 'login-callback', 'sponsors']);
+function repoOfUrl(url) {
+  const m = (url || '').match(/^https:\/\/github\.com\/([^/?#]+)\/([^/?#]+)/);
+  return m && !NOT_AN_OWNER.has(m[1].toLowerCase()) ? `${m[1]}/${m[2]}` : null;
+}
