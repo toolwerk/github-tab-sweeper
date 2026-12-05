@@ -1,47 +1,47 @@
 # Veröffentlichen
 
-Die Erweiterung ist eine Chromium-Erweiterung nach Manifest V3. Sie läuft in Brave, Chrome, Edge, Vivaldi und Arc. Es gibt drei Wege, sie weiterzugeben.
+Die Erweiterung ist eine Chromium-Erweiterung nach Manifest V3. Sie läuft in Brave, Chrome, Edge, Vivaldi und Arc. Brave installiert direkt aus dem Chrome Web Store, ein Eintrag dort reicht also für alle.
 
-## 1. Ordner oder Repo weitergeben (ohne Store)
+## Ohne Store
 
-Für das Team am einfachsten: Repo klonen und den Ordner `extension/` als entpackte Erweiterung laden (siehe [README](../README.md#installation)). Updates kommen per `git pull` und einem Klick auf „Reload“ unter `brave://extensions`.
+Repo klonen und den Ordner `extension/` als entpackte Erweiterung laden (siehe [README](../README.md#installation)). Updates per `git pull` und „Reload“ unter `brave://extensions`. Der Browser zeigt dann beim Start einen Hinweis auf Erweiterungen im Entwicklermodus.
 
-Nachteil: Der Browser zeigt beim Start einen Hinweis auf Erweiterungen im Entwicklermodus.
-
-## 2. Chrome Web Store (öffentlich oder nicht gelistet)
-
-Brave installiert Erweiterungen direkt aus dem Chrome Web Store. Ein Eintrag dort reicht also für Brave und Chrome.
+## Chrome Web Store
 
 ### Einmalig
 
-1. Entwicklerkonto im [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) anlegen. Die Registrierung kostet einmalig 5 US-Dollar. Am besten ein Konto von toolwerk statt eines privaten.
-2. Optional eine Gruppe als Herausgeber einrichten, damit mehrere Personen veröffentlichen können.
+1. Entwicklerkonto im [Developer Dashboard](https://chrome.google.com/webstore/devconsole) anlegen, einmalig 5 US-Dollar. Am besten mit einem Konto von toolwerk statt eines privaten.
+2. Unter „Account“ den Namen des Herausgebers (z. B. „toolwerk“) und eine Kontakt-E-Mail eintragen und die E-Mail bestätigen. Ohne bestätigte E-Mail lässt sich nichts einreichen.
+3. Optional eine Gruppe als Herausgeber anlegen, damit mehrere Personen veröffentlichen können.
 
-### Je Version
+### Erste Veröffentlichung
+
+1. Bilder und Paket bauen:
+   ```bash
+   npm install && npx playwright install chromium   # einmalig
+   npm run screenshots
+   npm run package
+   ```
+   Das Paket liegt danach in `dist/github-tab-sweeper-<version>.zip`.
+2. Im Dashboard „New item“ → ZIP hochladen.
+3. Die Reiter der Reihe nach mit den Texten und Bildern aus [store/listing.md](../store/listing.md) ausfüllen: „Store listing“, „Privacy practices“, „Distribution“.
+4. „Submit for review“. Die Prüfung dauert meist wenige Tage, mit `tabs` und Host-Zugriff manchmal etwas länger.
+
+### Neue Version
 
 1. Version in `extension/manifest.json` hochzählen. Der Store nimmt keine Version zweimal an.
-2. Paket bauen:
-   ```bash
-   scripts/package.sh
-   ```
-   Das legt `dist/github-tab-sweeper-<version>.zip` an.
-3. Im Dashboard „New item“ (beim ersten Mal) bzw. beim Eintrag „Package“ → „Upload new package“ wählen und die ZIP hochladen.
-4. Beim ersten Mal den Eintrag ausfüllen, Texte stehen in [store-eintrag.md](store-eintrag.md):
-   - **Store listing:** Beschreibung, Kategorie „Developer Tools“, Sprache, Icon (`extension/icons/icon-128.png`), Screenshot `docs/screenshots/store-1280x800.png`
-   - **Privacy:** Zweck in einem Satz, Begründung je Berechtigung, „Does not collect user data“ ankreuzen, Link auf die Datenschutzerklärung (`PRIVACY.md` im öffentlichen Repo, z. B. `https://github.com/toolwerk/github-tab-sweeper/blob/main/PRIVACY.md`)
-   - **Distribution:** „Public“ oder „Unlisted“ (nur über den Link auffindbar, gut fürs Team)
-5. „Submit for review“. Die Prüfung dauert meist wenige Tage. Die Berechtigungen `tabs` und Host-Zugriff auf github.com führen oft zu einer etwas längeren Prüfung, die Begründungen sollten deshalb klar sein.
+2. Falls sich das Popup sichtbar geändert hat: `npm run screenshots`, neue Bilder im Dashboard ersetzen.
+3. `npm run package`, im Dashboard unter „Package“ → „Upload new package“, dann „Submit for review“.
 
-Installierte Kopien aktualisieren sich danach von selbst.
+Installierte Kopien aktualisieren sich nach der Freigabe von selbst.
 
-## 3. Firefox (optional, später)
-
-Für Firefox bräuchte das Manifest eine `browser_specific_settings.gecko.id`, Upload über [addons.mozilla.org](https://addons.mozilla.org/developers/). Bisher nicht vorbereitet.
-
-## Checkliste vor dem Einreichen
+### Checkliste vor dem Einreichen
 
 - [ ] Version im Manifest erhöht
-- [ ] Erweiterung entpackt in Brave getestet: geschlossene Issues, „not planned“, gemergte und geschlossene PRs werden erkannt, offene und Drafts nicht
-- [ ] `scripts/package.sh` gelaufen, ZIP enthält `manifest.json` auf oberster Ebene
-- [ ] Repo öffentlich, damit der Link auf `PRIVACY.md` erreichbar ist
-- [ ] Screenshot aktuell (`scripts/screenshots.js`)
+- [ ] Entpackt in Brave getestet, hell und dunkel: geschlossene Issues, „not planned“, gemergte und geschlossene PRs werden erkannt, offene und Drafts nicht; Zahl am Icon stimmt
+- [ ] `npm run package` gelaufen, ZIP enthält `manifest.json` auf oberster Ebene
+- [ ] Screenshots aktuell
+
+## Firefox (später)
+
+Bräuchte im Manifest `browser_specific_settings.gecko.id` und einen Upload über [addons.mozilla.org](https://addons.mozilla.org/developers/). Bisher nicht vorbereitet.

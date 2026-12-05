@@ -15,6 +15,7 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 - Issues und ihre PRs stehen zusammen: das Issue oben, verknüpfte PRs eingerückt darunter. Das Häkchen am Issue wählt die ganze Gruppe an oder ab
 - Ist ein Teil der Gruppe noch offen (etwa das Issue zu einem gemergten PR), steht er ausgegraut mit „stays open“ dabei und bleibt offen
 - Titel auf bis zu zwei Zeilen, Status als GitHub-Symbol; ein Emoji vorne im Tab-Titel wird im Popup weggelassen
+- Helles und dunkles Design, je nach Einstellung des Browsers
 - Offene Issues, offene und Draft-PRs und alle anderen GitHub-Seiten (Listen, Settings, Projects) bleiben offen
 - **Reload & rescan** lädt alle Issue- und PR-Tabs neu, wenn sie noch den Stand von vor dem Schließen zeigen
 - Tabs, deren Status nicht erkannt wird, bleiben offen und stehen unter „Undetected“
@@ -23,7 +24,7 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 
 ### Aus dem Chrome Web Store
 
-Noch nicht veröffentlicht, siehe [docs/veroeffentlichen.md](docs/veroeffentlichen.md).
+Noch nicht veröffentlicht. Wie es geht, steht in [docs/veroeffentlichen.md](docs/veroeffentlichen.md), die Texte und Bilder liegen in [store/](store/).
 
 ### Entpackt aus dem Repo
 
@@ -62,12 +63,22 @@ Keine Daten verlassen den Browser, es gibt keinen Server und kein Tracking. Deta
 ## Entwicklung
 
 ```
-extension/          die Erweiterung: shared.js (Erkennung), background.js (Zahl am Icon), popup.html/.js, icons/
-assets/icon.svg     Icon als Vektor
+extension/              die Erweiterung, ohne Abhängigkeiten und ohne Build-Schritt
+  shared.js             Erkennung von Status und Verknüpfungen
+  background.js         Zahl am Icon
+  popup.html, popup.js  Liste und Schließen
+assets/icon.svg         Icon als Vektor
 scripts/make-icons.py   rendert die PNG-Icons (braucht Pillow)
-scripts/screenshots.js  erzeugt die Screenshots in docs/screenshots/
+scripts/screenshots.js  Screenshots fürs README und Bilder für den Store (braucht Playwright)
 scripts/package.sh      baut dist/github-tab-sweeper-<version>.zip für den Store
-docs/               Veröffentlichung und Texte für den Store-Eintrag
+store/                  Bilder und Texte für den Chrome Web Store
+docs/                   Veröffentlichung, README-Screenshots
+```
+
+```bash
+npm install && npx playwright install chromium   # einmalig, nur für die Screenshots
+npm run screenshots
+npm run package
 ```
 
 Nach einer Änderung an `extension/` die Erweiterung unter `brave://extensions` neu laden.
