@@ -25,24 +25,30 @@ const PICK = [
   ['🎯','target goal ziel'],['💡','idea bulb idee glühbirne'],['🕒','clock time uhr zeit'],['🚦','traffic light ampel'],['☕','coffee kaffee'],['🍎','apple apfel'],
   ['🐍','snake python schlange'],['🦀','crab rust krabbe'],['🐧','penguin linux pinguin'],['🦄','unicorn einhorn'],['👀','eyes review augen'],['🧠','brain gehirn'],
 ];
-let picker = null;
+// The symbol field is a plain text field: type an emoji, a short text or both (up to four characters).
+// The 🙂 button next to it opens the picker; picking an emoji replaces the emoji in the field and keeps the typed text.
+const segs = s => [...new Intl.Segmenter().segment(s)].map(g => g.segment);
+const limit = s => segs(s.trim()).slice(0, 4).join('');
+const withEmoji = (value, emoji) => limit(emoji + segs(value).filter(g => !/\p{Extended_Pictographic}/u.test(g)).join(''));
 
+let picker = null;
 function closePicker() { picker?.remove(); picker = null; }
 
-// Grid of symbols under the field with a search box; typing your own symbol into the field still works.
-function openPicker(input, suggestion) {
+function openPicker(anchor, input, suggestion) {
+  const same = picker?.anchor === anchor;
   closePicker();
-  picker = document.createElement('div'); picker.className = 'picker'; picker.owner = input;
+  if (same) return; // second click on the button closes it
+  picker = document.createElement('div'); picker.className = 'picker'; picker.anchor = anchor;
   const search = document.createElement('input'); search.type = 'text'; search.placeholder = 'Search symbols: broom, mail, haus …';
   const grid = document.createElement('div'); grid.className = 'grid';
   picker.append(search, grid);
-  const pick = sym => { input.value = sym; input.dispatchEvent(new Event('change')); closePicker(); };
-  // Under the field, or above it when there is no room; called again after every search so there is no gap.
+  const pick = sym => { input.value = withEmoji(input.value, sym); input.dispatchEvent(new Event('change')); closePicker(); };
+  // Under the button, or above it when there is no room; called again after every search so there is no gap.
   const place = () => {
-    const r = input.getBoundingClientRect(), h = picker.offsetHeight, w = picker.offsetWidth;
+    const r = anchor.getBoundingClientRect(), h = picker.offsetHeight, w = picker.offsetWidth;
     const below = window.innerHeight - r.bottom >= 250 || r.top < 250;
     picker.style.top = `${(below ? r.bottom + 4 : r.top - h - 4) + window.scrollY}px`;
-    picker.style.left = `${Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + window.scrollX}px`;
+    picker.style.left = `${Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8)) + window.scrollX}px`;
   };
   const fill = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -54,25 +60,28 @@ function openPicker(input, suggestion) {
       b.onclick = () => pick(s);
       return b;
     }));
-    if (!list.length) grid.textContent = 'No match. Enter keeps your text.';
+    if (!list.length) grid.textContent = 'No match.';
     if (picker.isConnected) place();
   };
   search.oninput = fill;
-  picker.setQuery = q => { search.value = q; fill(); }; // typing in the field filters the grid
   search.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); grid.querySelector('button')?.click(); } };
   document.body.append(picker);
   fill();
+  search.focus();
 }
-document.addEventListener('mousedown', e => { if (picker && !picker.contains(e.target) && !e.target.classList.contains('sym')) closePicker(); });
+document.addEventListener('mousedown', e => { if (picker && !picker.contains(e.target) && e.target !== picker.anchor) closePicker(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
-
-// A symbol is an emoji, a short text or both ("🧹", "TS", "🧹TS"): the first four characters, so it fits in a narrow tab.
-const firstSymbol = s => [...new Intl.Segmenter().segment(s.trim())].slice(0, 4).map(g => g.segment).join('');
 
 async function saveIcon(repo, sym) {
   const key = repo.toLowerCase();
   if (sym) repoIcons[key] = sym; else delete repoIcons[key];
   await chrome.storage.sync.set({ repoIcons });
+}
+
+function pickButton() {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pickbtn'; b.textContent = '🙂';
+  b.title = 'Choose a symbol';
+  return b;
 }
 
 async function renderRepos() {
@@ -84,39 +93,38 @@ async function renderRepos() {
     const name = document.createElement('span'); name.className = 'name'; name.textContent = repo;
     const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'sym';
     inp.value = repoIcons[repo.toLowerCase()] || ''; inp.placeholder = autoSymbol(repo);
-    inp.onchange = async () => { inp.value = firstSymbol(inp.value); await saveIcon(repo, inp.value); };
-    inp.onfocus = () => { openPicker(inp, suggestSymbol(repo)); inp.select(); }; // typing replaces the old symbol
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕';
-    del.title = 'Remove, back to the automatic symbol'; del.style.visibility = repoIcons[repo.toLowerCase()] ? 'visible' : 'hidden';
+    del.title = 'Remove, back to the automatic symbol'; del.style.visibility = inp.value ? 'visible' : 'hidden';
+    inp.onchange = async () => {
+      inp.value = limit(inp.value); await saveIcon(repo, inp.value);
+      del.style.visibility = inp.value ? 'visible' : 'hidden';
+    };
     del.onclick = async () => { await saveIcon(repo, ''); renderRepos(); };
-    inp.oninput = () => { del.style.visibility = inp.value.trim() ? 'visible' : 'hidden'; if (picker?.owner === inp) picker.setQuery(inp.value); };
-    inp.onkeydown = e => { if (e.key === 'Enter') closePicker(); };
-    row.append(name, inp, del);
+    const pb = pickButton();
+    pb.onclick = () => openPicker(pb, inp, suggestSymbol(repo));
+    row.append(name, inp, pb, del);
     return row;
   });
   document.getElementById('repos').replaceChildren(...rows);
 }
 
+const addRepo = document.getElementById('addRepo'), addSym = document.getElementById('addSym'), addPick = document.getElementById('addPick');
+const repoName = () => addRepo.value.trim().replace(/^https:\/\/github\.com\//, '');
+const validRepo = r => /^[^/\s]+\/[^/\s]+$/.test(r);
+const showHint = () => { addSym.placeholder = validRepo(repoName()) ? (suggestSymbol(repoName()) || autoSymbol(repoName())) : 'Symbol'; };
+addRepo.oninput = showHint;
+addSym.onchange = () => { addSym.value = limit(addSym.value); };
+addPick.onclick = () => openPicker(addPick, addSym, validRepo(repoName()) ? suggestSymbol(repoName()) : null);
+
 document.getElementById('repoAdd').onsubmit = async e => {
   e.preventDefault();
-  const repo = document.getElementById('addRepo').value.trim().replace(/^https:\/\/github\.com\//, '');
-  if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) return;
-  const sym = firstSymbol(document.getElementById('addSym').value) || suggestSymbol(repo) || autoSymbol(repo);
-  await saveIcon(repo, sym);
+  const repo = repoName();
+  if (!validRepo(repo)) return;
+  await saveIcon(repo, limit(addSym.value) || suggestSymbol(repo) || autoSymbol(repo));
   e.target.reset();
   showHint();
   renderRepos();
 };
-
-const addRepo = document.getElementById('addRepo'), addSym = document.getElementById('addSym');
-const showHint = () => {
-  const r = addRepo.value.trim().replace(/^https:\/\/github\.com\//, '');
-  addSym.placeholder = /^[^/\s]+\/[^/\s]+$/.test(r) ? (suggestSymbol(r) || autoSymbol(r)) : '🙂';
-};
-addRepo.oninput = showHint;
-addSym.oninput = () => { if (picker?.owner === addSym) picker.setQuery(addSym.value); };
-addSym.onkeydown = e => { if (e.key === 'Enter') closePicker(); };
-addSym.onfocus = () => { addSym.select(); openPicker(addSym, /^[^/\s]+\/[^/\s]+$/.test(addRepo.value.trim()) ? suggestSymbol(addRepo.value.trim()) : null); };
 
 for (const id of SWITCHES) {
   document.getElementById(id).onchange = e => chrome.storage.sync.set({ [id]: e.target.checked });

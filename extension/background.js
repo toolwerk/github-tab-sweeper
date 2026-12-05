@@ -24,6 +24,17 @@ chrome.tabs.onUpdated.addListener((id, info, tab) => {
 chrome.tabs.onRemoved.addListener(schedule);
 chrome.tabs.onReplaced.addListener(schedule);
 chrome.runtime.onStartup.addListener(schedule);
-chrome.runtime.onInstalled.addListener(schedule);
+// Tabs that were open before the extension was installed or reloaded have no content scripts yet. Inject them,
+// so the settings take effect without reloading every tab. The old scripts of a reload are dead and stop themselves.
+async function injectIntoOpenTabs() {
+  for (const tab of await chrome.tabs.query({ url: 'https://github.com/*' })) {
+    if (tab.discarded) continue; // content scripts run when it is loaded again
+    try {
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['shared.js', 'favicon.js', 'title.js'] });
+    } catch (_) { /* not scriptable */ }
+  }
+}
+
+chrome.runtime.onInstalled.addListener(() => { schedule(); injectIntoOpenTabs(); });
 chrome.runtime.onMessage.addListener(msg => { if (msg === 'refresh-badge') schedule(); });
 schedule();

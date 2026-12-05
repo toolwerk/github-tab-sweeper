@@ -32,6 +32,7 @@ function show(href) {
 }
 
 function update() {
+  if (!chrome.runtime?.id) return; // extension was reloaded: this copy is orphaned
   const item = parseItem(location.href);
   const { octicon } = item && enabled ? readPageState() : {};
   const state = OCTICON_STATE[octicon];

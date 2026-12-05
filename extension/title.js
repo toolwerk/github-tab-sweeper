@@ -11,6 +11,7 @@
   }
 
   function update() {
+    if (!chrome.runtime?.id) return; // extension was reloaded: this copy is orphaned
     const item = parseItem(location.href);
     const prefix = item ? (cfg.repoIcon ? `${repoSymbol(item.repo, cfg.repoIcons)} ` : '') + (cfg.titleNumber ? `#${item.number} ` : '') : '';
     if (!prefix) return restore();
