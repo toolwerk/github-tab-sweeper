@@ -118,3 +118,10 @@ function suggestSymbol(name) {
   const hit = n && NAME_HINTS.find(([re]) => re.test(n));
   return hit ? hit[1] : null;
 }
+
+// A repository symbol is exactly one emoji. Entries with text (older versions allowed it) are dropped.
+const isEmojiSymbol = s => {
+  const g = [...new Intl.Segmenter().segment(String(s ?? '').trim())];
+  return g.length === 1 && /\p{Extended_Pictographic}/u.test(g[0].segment);
+};
+const cleanIcons = icons => Object.fromEntries(Object.entries(icons || {}).filter(([, v]) => isEmojiSymbol(v)));

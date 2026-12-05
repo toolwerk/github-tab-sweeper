@@ -25,24 +25,22 @@ const PICK = [
   ['🎯','target goal ziel'],['💡','idea bulb idee glühbirne'],['🕒','clock time uhr zeit'],['🚦','traffic light ampel'],['☕','coffee kaffee'],['🍎','apple apfel'],
   ['🐍','snake python schlange'],['🦀','crab rust krabbe'],['🐧','penguin linux pinguin'],['🦄','unicorn einhorn'],['👀','eyes review augen'],['🧠','brain gehirn'],
 ];
-// The symbol field is a plain text field: type an emoji, a short text or both (up to four characters).
-// The 🙂 button next to it opens the picker; picking an emoji replaces the emoji in the field and keeps the typed text.
 const segs = s => [...new Intl.Segmenter().segment(s)].map(g => g.segment);
-const limit = s => segs(s.trim()).slice(0, 4).join('');
-const withEmoji = (value, emoji) => limit(emoji + segs(value).filter(g => !/\p{Extended_Pictographic}/u.test(g)).join(''));
+const isEmoji = g => /\p{Extended_Pictographic}/u.test(g);
 
 let picker = null;
 function closePicker() { picker?.remove(); picker = null; }
 
-function openPicker(anchor, input, suggestion) {
+// Picker under a button: search box and a grid. Paste or type any emoji into the search box to use one that is not in the grid.
+function openPicker(anchor, onPick, suggestion) {
   const same = picker?.anchor === anchor;
   closePicker();
   if (same) return; // second click on the button closes it
   picker = document.createElement('div'); picker.className = 'picker'; picker.anchor = anchor;
-  const search = document.createElement('input'); search.type = 'text'; search.placeholder = 'Search symbols: broom, mail, haus …';
+  const search = document.createElement('input'); search.type = 'text'; search.placeholder = 'Search, or paste any emoji';
   const grid = document.createElement('div'); grid.className = 'grid';
   picker.append(search, grid);
-  const pick = sym => { input.value = withEmoji(input.value, sym); input.dispatchEvent(new Event('change')); closePicker(); };
+  const pick = sym => { closePicker(); onPick(sym); };
   // Under the button, or above it when there is no room; called again after every search so there is no gap.
   const place = () => {
     const r = anchor.getBoundingClientRect(), h = picker.offsetHeight, w = picker.offsetWidth;
@@ -51,12 +49,14 @@ function openPicker(anchor, input, suggestion) {
     picker.style.left = `${Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8)) + window.scrollX}px`;
   };
   const fill = () => {
-    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const list = PICK.filter(([, k]) => words.every(w => k.includes(w))).map(([s]) => s);
-    if (suggestion && !words.length) list.unshift(suggestion);
-    grid.replaceChildren(...list.map((s, i) => {
+    const q = segs(search.value);
+    const typed = [...new Set(q.filter(isEmoji))]; // emoji the user pasted or typed
+    const words = q.filter(g => !isEmoji(g)).join('').toLowerCase().split(/\s+/).filter(Boolean);
+    const found = PICK.filter(([, k]) => words.every(w => k.includes(w))).map(([s]) => s);
+    const list = [...typed, ...(suggestion && !q.length ? [suggestion] : []), ...found.filter(s => !typed.includes(s))];
+    grid.replaceChildren(...list.map(s => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = s;
-      if (suggestion && !words.length && i === 0) b.title = 'Suggestion from the name';
+      if (s === suggestion && !q.length) b.title = 'Suggestion from the name';
       b.onclick = () => pick(s);
       return b;
     }));
@@ -78,60 +78,60 @@ async function saveIcon(repo, sym) {
   await chrome.storage.sync.set({ repoIcons });
 }
 
-function pickButton() {
-  const b = document.createElement('button'); b.type = 'button'; b.className = 'pickbtn'; b.textContent = '🙂';
-  b.title = 'Choose a symbol';
-  return b;
-}
-
+// Repositories of the open tabs plus those with an entry. A repository without an entry shows its automatic symbol, dimmed.
 async function renderRepos() {
   const open = (await itemTabs()).map(t => parseItem(t.url).repo);
   const shown = new Map();
   for (const r of [...open, ...Object.keys(repoIcons)]) if (!shown.has(r.toLowerCase())) shown.set(r.toLowerCase(), r);
   const rows = [...shown.values()].sort((a, b) => a.localeCompare(b)).map(repo => {
+    const own = repoIcons[repo.toLowerCase()];
     const row = document.createElement('div'); row.className = 'reporow';
     const name = document.createElement('span'); name.className = 'name'; name.textContent = repo;
-    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'sym';
-    inp.value = repoIcons[repo.toLowerCase()] || ''; inp.placeholder = autoSymbol(repo);
+    if (!own) name.append(Object.assign(document.createElement('span'), { className: 'tag', textContent: 'automatic' }));
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'emojibtn' + (own ? '' : ' auto');
+    btn.textContent = own || autoSymbol(repo); btn.title = 'Choose a symbol';
+    btn.onclick = () => openPicker(btn, async sym => { await saveIcon(repo, sym); renderRepos(); }, suggestSymbol(repo));
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕';
-    del.title = 'Remove, back to the automatic symbol'; del.style.visibility = inp.value ? 'visible' : 'hidden';
-    inp.onchange = async () => {
-      inp.value = limit(inp.value); await saveIcon(repo, inp.value);
-      del.style.visibility = inp.value ? 'visible' : 'hidden';
-    };
+    del.title = 'Remove, back to the automatic symbol'; del.style.visibility = own ? 'visible' : 'hidden';
     del.onclick = async () => { await saveIcon(repo, ''); renderRepos(); };
-    const pb = pickButton();
-    pb.onclick = () => openPicker(pb, inp, suggestSymbol(repo));
-    row.append(name, inp, pb, del);
+    row.append(name, btn, del);
     return row;
   });
   document.getElementById('repos').replaceChildren(...rows);
 }
 
-const addRepo = document.getElementById('addRepo'), addSym = document.getElementById('addSym'), addPick = document.getElementById('addPick');
-const repoName = () => addRepo.value.trim().replace(/^https:\/\/github\.com\//, '');
+// Adding a repository that is not open in a tab. The button stays off until the name is valid.
+const addRepo = document.getElementById('addRepo'), addPick = document.getElementById('addPick'), addBtn = document.getElementById('addBtn');
+const addMsg = document.getElementById('addMsg');
+let addChoice = null;
+const repoName = () => addRepo.value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, '');
 const validRepo = r => /^[^/\s]+\/[^/\s]+$/.test(r);
-const showHint = () => { addSym.placeholder = validRepo(repoName()) ? (suggestSymbol(repoName()) || autoSymbol(repoName())) : 'Symbol'; };
-addRepo.oninput = showHint;
-addSym.onchange = () => { addSym.value = limit(addSym.value); };
-addPick.onclick = () => openPicker(addPick, addSym, validRepo(repoName()) ? suggestSymbol(repoName()) : null);
+function updateAdd() {
+  const r = repoName(), ok = validRepo(r);
+  addBtn.disabled = !ok;
+  addMsg.textContent = r && !ok ? 'Enter the repository as owner/repo, for example toolwerk/github-tab-sweeper.' : '';
+  addPick.textContent = addChoice || (ok ? (suggestSymbol(r) || autoSymbol(r)) : '🙂');
+  addPick.classList.toggle('auto', !addChoice);
+}
+addRepo.oninput = updateAdd;
+addPick.onclick = () => openPicker(addPick, sym => { addChoice = sym; updateAdd(); }, validRepo(repoName()) ? suggestSymbol(repoName()) : null);
 
 document.getElementById('repoAdd').onsubmit = async e => {
   e.preventDefault();
   const repo = repoName();
   if (!validRepo(repo)) return;
-  await saveIcon(repo, limit(addSym.value) || suggestSymbol(repo) || autoSymbol(repo));
-  e.target.reset();
-  showHint();
-  renderRepos();
+  await saveIcon(repo, addChoice || suggestSymbol(repo) || autoSymbol(repo));
+  addChoice = null; e.target.reset(); updateAdd(); renderRepos();
 };
+updateAdd();
 
 for (const id of SWITCHES) {
   document.getElementById(id).onchange = e => chrome.storage.sync.set({ [id]: e.target.checked });
 }
 
-chrome.storage.sync.get({ statusFavicon: false, repoIcon: false, titleNumber: false, repoIcons: {} }).then(v => {
+chrome.storage.sync.get({ statusFavicon: false, repoIcon: false, titleNumber: false, repoIcons: {} }).then(async v => {
   for (const id of SWITCHES) document.getElementById(id).checked = v[id];
-  repoIcons = v.repoIcons;
+  repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
+  if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
   renderRepos();
 });

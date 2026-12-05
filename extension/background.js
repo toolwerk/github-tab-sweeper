@@ -35,6 +35,12 @@ async function injectIntoOpenTabs() {
   }
 }
 
-chrome.runtime.onInstalled.addListener(() => { schedule(); injectIntoOpenTabs(); });
+async function dropTextSymbols() {
+  const { repoIcons = {} } = await chrome.storage.sync.get('repoIcons');
+  const clean = cleanIcons(repoIcons);
+  if (Object.keys(clean).length !== Object.keys(repoIcons).length) await chrome.storage.sync.set({ repoIcons: clean });
+}
+
+chrome.runtime.onInstalled.addListener(() => { schedule(); injectIntoOpenTabs(); dropTextSymbols(); });
 chrome.runtime.onMessage.addListener(msg => { if (msg === 'refresh-badge') schedule(); });
 schedule();
