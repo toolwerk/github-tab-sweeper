@@ -12,6 +12,7 @@
       --btn2: #eceef1; --btn-off: #e6e8eb;
       --purple: #8250df; --red: #cf222e; --green: #1a7f37; --gray: #6e7781; --blue: #0969da; }
   }
+  [hidden] { display: none !important; }
   body { font: 13px/1.35 system-ui, sans-serif; width: 460px; margin: 0; background: var(--bg); color: var(--fg); }
   header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
   header img { width: 20px; height: 20px; }
@@ -48,6 +49,7 @@
   button { transition: filter .12s; }
   button:disabled { background: var(--btn-off); color: var(--muted); cursor: default; }
   button.secondary { background: var(--btn2); color: var(--fg); }
+  button.secondary:disabled { background: var(--btn-off); color: var(--muted); cursor: default; }
 </style>
 </head>
 <body>
