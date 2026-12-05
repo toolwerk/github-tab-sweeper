@@ -2,12 +2,14 @@
 // issue and PR pages ("🌀 #417 Title"), so both survive in narrow tab strips. Each part is opt-in. Needs shared.js.
 (() => {
   let cfg = { repoIcon: false, titleNumber: false, repoIcons: {} }; // opt-in, see options page
-  let applied = null; // title we wrote
-  let original = null; // GitHub's title it replaced
+  // What was written and GitHub's own title live on <html>, not in this script. A copy of the script that is
+  // injected after an extension reload then sees the title its predecessor set and does not put a second prefix on it.
+  const root = document.documentElement;
 
   function restore() {
-    if (applied !== null && document.title === applied) document.title = original;
-    applied = null;
+    if (root.dataset.tsApplied !== undefined && document.title === root.dataset.tsApplied) document.title = root.dataset.tsOriginal;
+    delete root.dataset.tsApplied;
+    delete root.dataset.tsOriginal;
   }
 
   function update() {
@@ -16,13 +18,13 @@
     const prefix = item ? (cfg.repoIcon ? `${repoSymbol(item.repo, cfg.repoIcons)} ` : '') + (cfg.titleNumber ? `#${item.number} ` : '') : '';
     if (!prefix) return restore();
     let base = document.title;
-    if (applied !== null && base === applied) base = original; // our own title: start from GitHub's again
+    if (root.dataset.tsApplied !== undefined && base === root.dataset.tsApplied) base = root.dataset.tsOriginal; // our own title: start from GitHub's again
+    base = base.replace(new RegExp(`^(?:(?:\\S+ )?#${item.number} )+`), ''); // a prefix with the number from an older version or the userscript
     const m = base.match(/^(.*?)(?: by [^·]+)? · (?:Issue|Pull Request) #\d+ · \S+$/);
     const next = prefix + (m ? m[1] : base);
-    if (document.title === next) return;
-    original = base;
-    applied = next;
-    document.title = applied;
+    root.dataset.tsOriginal = base;
+    root.dataset.tsApplied = next;
+    if (document.title !== next) document.title = next;
   }
 
   let timer = null;
