@@ -46,11 +46,28 @@ function suggest(repo) {
 // The popup opens this page with #owner%2Frepo: that repository is the tab you came from, so its row is marked.
 let currentRepo = null;
 const readHash = () => { try { currentRepo = decodeURIComponent(location.hash.slice(1)).toLowerCase() || null; } catch { currentRepo = null; } };
-function showCurrent() {
-  renderRepos().then(() => document.querySelector('.reporow.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+function showCurrent(block = 'center') {
+  renderRepos().then(() => document.querySelector('.reporow.current')?.scrollIntoView({ block, behavior: 'smooth' }));
 }
 readHash();
 window.addEventListener('hashchange', () => { readHash(); showCurrent(); });
+
+// The marked row follows you: switching to another GitHub tab (or navigating in it) marks that repository.
+// Without a #repo in the address, the GitHub tab you used last is the starting point.
+function setCurrent(repo) {
+  const r = repo?.toLowerCase();
+  if (!r || r === currentRepo) return;
+  currentRepo = r;
+  showCurrent('nearest');
+}
+async function startCurrent() {
+  if (currentRepo) return;
+  const tabs = (await chrome.tabs.query({ url: 'https://github.com/*' })).filter(t => repoOfUrl(t.url));
+  tabs.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  if (tabs[0]) currentRepo = repoOfUrl(tabs[0].url).toLowerCase();
+}
+chrome.tabs.onActivated.addListener(async ({ tabId }) => { try { setCurrent(repoOfUrl((await chrome.tabs.get(tabId)).url)); } catch (_) {} });
+chrome.tabs.onUpdated.addListener((id, info, tab) => { if (tab.active && info.url) setCurrent(repoOfUrl(tab.url)); });
 
 let picker = null;
 function closePicker() { picker?.remove(); picker = null; }
@@ -190,6 +207,7 @@ chrome.storage.sync.get({ statusFavicon: false, repoIcon: false, titleNumber: fa
   for (const id of SWITCHES) document.getElementById(id).checked = v[id];
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
+  await startCurrent();
   showCurrent();
 });
 
