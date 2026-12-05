@@ -43,6 +43,15 @@ function suggest(repo) {
   return null;
 }
 
+// The popup opens this page with #owner%2Frepo: that repository is the tab you came from, so its row is marked.
+let currentRepo = null;
+const readHash = () => { try { currentRepo = decodeURIComponent(location.hash.slice(1)).toLowerCase() || null; } catch { currentRepo = null; } };
+function showCurrent() {
+  renderRepos().then(() => document.querySelector('.reporow.current')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
+}
+readHash();
+window.addEventListener('hashchange', () => { readHash(); showCurrent(); });
+
 let picker = null;
 function closePicker() { picker?.remove(); picker = null; }
 
@@ -111,6 +120,10 @@ async function renderRepos() {
   const row = (repo, own) => {
     const el = document.createElement('div'); el.className = 'reporow';
     const name = Object.assign(document.createElement('span'), { className: 'name', textContent: repo });
+    if (repo.toLowerCase() === currentRepo) {
+      el.classList.add('current');
+      name.append(Object.assign(document.createElement('span'), { className: 'tag', textContent: 'current tab' }));
+    }
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'emojibtn' + (own ? '' : ' auto');
     btn.textContent = own || '🙂'; btn.title = 'Choose a symbol';
     btn.onclick = () => openPicker(btn, async sym => { await saveIcon(repo, sym); renderRepos(); }, suggest(repo));
@@ -177,7 +190,7 @@ chrome.storage.sync.get({ statusFavicon: false, repoIcon: false, titleNumber: fa
   for (const id of SWITCHES) document.getElementById(id).checked = v[id];
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
-  renderRepos();
+  showCurrent();
 });
 
 // The list follows the tabs: new, changed and closed tabs update it, without flicker when the repositories stay the same.

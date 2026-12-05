@@ -210,6 +210,20 @@ document.getElementById('rescan').onclick = async () => {
   render();
 };
 
-document.getElementById('settings').onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };
+// Opens the settings with the repository of the tab you came from, so its row is highlighted there.
+document.getElementById('settings').onclick = async () => {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const repo = repoOfUrl(tab?.url);
+  const base = chrome.runtime.getURL('options.html');
+  const url = repo ? `${base}#${encodeURIComponent(repo)}` : base;
+  const [existing] = await chrome.tabs.query({ url: `${base}*` });
+  if (existing) {
+    await chrome.tabs.update(existing.id, { url, active: true });
+    await chrome.windows.update(existing.windowId, { focused: true });
+  } else {
+    await chrome.tabs.create({ url });
+  }
+  window.close();
+};
 
 render();
