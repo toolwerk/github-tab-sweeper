@@ -32,8 +32,8 @@ function closePicker() { picker?.remove(); picker = null; }
 // Grid of symbols under the field with a search box; typing your own symbol into the field still works.
 function openPicker(input, suggestion) {
   closePicker();
-  picker = document.createElement('div'); picker.className = 'picker';
-  const search = document.createElement('input'); search.type = 'text'; search.placeholder = 'Search: broom, mail, haus …';
+  picker = document.createElement('div'); picker.className = 'picker'; picker.owner = input;
+  const search = document.createElement('input'); search.type = 'text'; search.placeholder = 'Search symbols: broom, mail, haus …';
   const grid = document.createElement('div'); grid.className = 'grid';
   picker.append(search, grid);
   const pick = sym => { input.value = sym; input.dispatchEvent(new Event('change')); closePicker(); };
@@ -54,19 +54,20 @@ function openPicker(input, suggestion) {
       b.onclick = () => pick(s);
       return b;
     }));
-    if (!list.length) grid.textContent = 'Nothing found';
+    if (!list.length) grid.textContent = 'No match. Enter keeps your text.';
     if (picker.isConnected) place();
   };
   search.oninput = fill;
+  picker.setQuery = q => { search.value = q; fill(); }; // typing in the field filters the grid
   search.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); grid.querySelector('button')?.click(); } };
   document.body.append(picker);
   fill();
-  search.focus();
 }
 document.addEventListener('mousedown', e => { if (picker && !picker.contains(e.target) && !e.target.classList.contains('sym')) closePicker(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicker(); });
 
-const firstSymbol = s => { const [g] = new Intl.Segmenter().segment(s.trim()); return g ? g.segment : ''; };
+// A symbol is an emoji, a short text or both ("🧹", "TS", "🧹TS"): the first four characters, so it fits in a narrow tab.
+const firstSymbol = s => [...new Intl.Segmenter().segment(s.trim())].slice(0, 4).map(g => g.segment).join('');
 
 async function saveIcon(repo, sym) {
   const key = repo.toLowerCase();
@@ -84,8 +85,13 @@ async function renderRepos() {
     const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'sym';
     inp.value = repoIcons[repo.toLowerCase()] || ''; inp.placeholder = autoSymbol(repo);
     inp.onchange = async () => { inp.value = firstSymbol(inp.value); await saveIcon(repo, inp.value); };
-    inp.onfocus = () => openPicker(inp, suggestSymbol(repo));
-    row.append(name, inp);
+    inp.onfocus = () => { openPicker(inp, suggestSymbol(repo)); inp.select(); }; // typing replaces the old symbol
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕';
+    del.title = 'Remove, back to the automatic symbol'; del.style.visibility = repoIcons[repo.toLowerCase()] ? 'visible' : 'hidden';
+    del.onclick = async () => { await saveIcon(repo, ''); renderRepos(); };
+    inp.oninput = () => { del.style.visibility = inp.value.trim() ? 'visible' : 'hidden'; if (picker?.owner === inp) picker.setQuery(inp.value); };
+    inp.onkeydown = e => { if (e.key === 'Enter') closePicker(); };
+    row.append(name, inp, del);
     return row;
   });
   document.getElementById('repos').replaceChildren(...rows);
@@ -108,7 +114,9 @@ const showHint = () => {
   addSym.placeholder = /^[^/\s]+\/[^/\s]+$/.test(r) ? (suggestSymbol(r) || autoSymbol(r)) : '🙂';
 };
 addRepo.oninput = showHint;
-addSym.onfocus = () => openPicker(addSym, /^[^/\s]+\/[^/\s]+$/.test(addRepo.value.trim()) ? suggestSymbol(addRepo.value.trim()) : null);
+addSym.oninput = () => { if (picker?.owner === addSym) picker.setQuery(addSym.value); };
+addSym.onkeydown = e => { if (e.key === 'Enter') closePicker(); };
+addSym.onfocus = () => { addSym.select(); openPicker(addSym, /^[^/\s]+\/[^/\s]+$/.test(addRepo.value.trim()) ? suggestSymbol(addRepo.value.trim()) : null); };
 
 for (const id of SWITCHES) {
   document.getElementById(id).onchange = e => chrome.storage.sync.set({ [id]: e.target.checked });

@@ -28,7 +28,10 @@
   .reporow { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
   .reporow .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   input[type=text] { background: var(--chip); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; min-width: 0; }
-  input.sym { width: 52px; text-align: center; font-size: 17px; padding: 3px 4px; }
+  input.sym { width: 72px; text-align: center; font-size: 17px; padding: 3px 4px; cursor: pointer; }
+  input.sym::placeholder { opacity: .7; }
+  button.del { background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; line-height: 1; }
+  button.del:hover { background: var(--chip); color: #f85149; }
   #repoAdd { display: flex; gap: 10px; padding: 12px 0; }
   #repoAdd #addRepo { flex: 1; }
   .picker { position: absolute; z-index: 10; width: 316px; padding: 6px;
@@ -36,8 +39,10 @@
   .picker > input { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
   .picker .grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; max-height: 232px; overflow-y: auto; color: var(--muted); font-size: 12.5px; }
   .picker button { background: none; padding: 3px 0; font-size: 18px; line-height: 1.3; border-radius: 6px; }
-  .picker button:hover { background: var(--chip); }
-  button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; }
+  .picker button:hover { background: var(--chip); filter: none; }
+  button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; transition: background .12s, filter .12s; }
+  button:hover { filter: brightness(1.15); }
+  button:active { filter: brightness(.95); }
 </style>
 </head>
 <body>
@@ -55,7 +60,7 @@
   <p class="hint">Repositories in your open tabs are listed. An empty field uses an automatic symbol, which stays the same for the same repository name.</p>
   <div id="repos"></div>
   <form id="repoAdd"><input type="text" id="addRepo" placeholder="owner/repo"><input type="text" class="sym" id="addSym" placeholder="🙂"><button>Add</button></form>
-  <p class="hint">Use the form for repositories that are not open in a tab right now. Without a symbol it takes the suggestion shown in the field, based on the name.</p>
+  <p class="hint">Use the form for repositories that are not open in a tab right now. Without a symbol it takes the suggestion shown in the field, based on the name. A symbol can be an emoji, a short text (up to four characters) or both. The ✕ removes an entry.</p>
 
   <script src="shared.js"></script>
   <script src="options.js"></script>

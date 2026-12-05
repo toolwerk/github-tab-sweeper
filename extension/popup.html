@@ -43,6 +43,9 @@
   details summary { color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 0; }
   footer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
   button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  button:not(:disabled):hover { filter: brightness(1.15); }
+  button:not(:disabled):active { filter: brightness(.95); }
+  button { transition: filter .12s; }
   button:disabled { background: var(--btn-off); color: var(--muted); cursor: default; }
   button.secondary { background: var(--btn2); color: var(--fg); }
 </style>
