@@ -1,7 +1,7 @@
 // Content script on github.com: puts a symbol for the repository and the number in front of the tab title of
-// issue and PR pages ("🌀 #417 Title"), so both survive in narrow tab strips. Needs shared.js.
+// issue and PR pages ("🌀 #417 Title"), so both survive in narrow tab strips. Each part is opt-in. Needs shared.js.
 (() => {
-  let cfg = { titlePrefix: true, repoIcons: {} };
+  let cfg = { repoIcon: false, titleNumber: false, repoIcons: {} }; // opt-in, see options page
   let applied = null; // title we wrote
   let original = null; // GitHub's title it replaced
 
@@ -12,8 +12,8 @@
 
   function update() {
     const item = parseItem(location.href);
-    if (!item || !cfg.titlePrefix) return restore();
-    const prefix = `${repoSymbol(item.repo, cfg.repoIcons)} #${item.number} `;
+    const prefix = item ? (cfg.repoIcon ? `${repoSymbol(item.repo, cfg.repoIcons)} ` : '') + (cfg.titleNumber ? `#${item.number} ` : '') : '';
+    if (!prefix) return restore();
     if (document.title.startsWith(prefix)) return;
     let base = document.title;
     if (applied !== null && base === applied) base = original; // symbol changed: start from GitHub's title again
@@ -27,9 +27,10 @@
   const schedule = () => { clearTimeout(timer); timer = setTimeout(update, 100); };
   new MutationObserver(schedule).observe(document.head, { childList: true, subtree: true });
 
-  chrome.storage.sync.get({ titlePrefix: true, repoIcons: {} }).then(v => { cfg = v; update(); });
+  chrome.storage.sync.get(cfg).then(v => { cfg = v; update(); });
   chrome.storage.onChanged.addListener(c => {
-    if (c.titlePrefix) cfg.titlePrefix = c.titlePrefix.newValue !== false;
+    if (c.repoIcon) cfg.repoIcon = c.repoIcon.newValue === true;
+    if (c.titleNumber) cfg.titleNumber = c.titleNumber.newValue === true;
     if (c.repoIcons) cfg.repoIcons = c.repoIcons.newValue || {};
     update();
   });

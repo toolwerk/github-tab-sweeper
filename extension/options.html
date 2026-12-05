@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tab Sweeper for GitHub – Settings</title>
+<style>
+  :root { color-scheme: light dark;
+    --bg: #1f1f23; --fg: #e6e6ea; --muted: #8b8b95; --line: #34343c; --chip: #2a2a30; --btn-off: #3a3a42; --blue: #2f81f7; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --line: #e3e5e8; --chip: #f0f1f3; --btn-off: #d8dbe0; --blue: #0969da; }
+  }
+  body { font: 14px/1.45 system-ui, sans-serif; max-width: 620px; margin: 0 auto; padding: 28px 20px 60px; background: var(--bg); color: var(--fg); }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 28px 0 6px; }
+  p.lead, .hint { color: var(--muted); margin: 0 0 14px; }
+  .hint { font-size: 12.5px; }
+  .opt { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
+  .opt:last-of-type { border-bottom: 1px solid var(--line); }
+  .opt b { display: block; font-weight: 600; }
+  .opt span span { color: var(--muted); font-size: 12.5px; }
+  .opt input { appearance: none; flex: none; margin: 2px 0 0; width: 34px; height: 19px; border-radius: 10px; background: var(--btn-off);
+    position: relative; cursor: pointer; transition: background .15s; }
+  .opt input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%;
+    background: #fff; transition: transform .15s; }
+  .opt input:checked { background: var(--blue); }
+  .opt input:checked::after { transform: translateX(15px); }
+  .opt input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .reporow { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+  .reporow .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  input[type=text] { background: var(--chip); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; min-width: 0; }
+  input.sym { width: 52px; text-align: center; font-size: 17px; padding: 3px 4px; }
+  #repoAdd { display: flex; gap: 10px; padding: 12px 0; }
+  #repoAdd #addRepo { flex: 1; }
+  button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; }
+</style>
+</head>
+<body>
+  <h1>Tab Sweeper for GitHub</h1>
+  <p class="lead">Everything below changes what GitHub tabs look like. All of it is off until you switch it on.</p>
+
+  <label class="opt"><input type="checkbox" id="statusFavicon"><span><b>Status icon in the tab</b>
+    <span>Replaces the GitHub icon on issue and pull request pages with the state symbol: green open, purple closed or merged, red closed PR, gray draft or not planned.</span></span></label>
+  <label class="opt"><input type="checkbox" id="repoIcon"><span><b>Repository icon in the tab title</b>
+    <span>Puts a symbol for the repository in front of the title, for example <i>🌀 Title</i>. You choose the symbols below.</span></span></label>
+  <label class="opt"><input type="checkbox" id="titleNumber"><span><b>Issue or PR number in the tab title</b>
+    <span>Puts the number in front of the title, for example <i>#417 Title</i>. GitHub puts it at the end, where narrow tab strips cut it off.</span></span></label>
+
+  <h2>Repository icons</h2>
+  <p class="hint">Repositories in your open tabs are listed. An empty field uses an automatic symbol, which stays the same for the same repository name.</p>
+  <div id="repos"></div>
+  <form id="repoAdd"><input type="text" id="addRepo" placeholder="owner/repo"><input type="text" class="sym" id="addSym" placeholder="🙂"><button>Add</button></form>
+  <p class="hint">Use the form for repositories that are not open in a tab right now.</p>
+
+  <script src="shared.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
