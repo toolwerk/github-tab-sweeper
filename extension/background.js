@@ -10,7 +10,7 @@ async function updateBadge() {
   await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
   if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: '#ffffff' });
   await chrome.action.setBadgeText({ text: n ? String(n) : '' });
-  await chrome.action.setTitle({ title: n ? `GitHub Tab Sweeper: ${n} tab${n === 1 ? '' : 's'} to close` : 'GitHub Tab Sweeper' });
+  await chrome.action.setTitle({ title: n ? `Tab Sweeper for GitHub: ${n} tab${n === 1 ? '' : 's'} to close` : 'Tab Sweeper for GitHub' });
 }
 
 function schedule() {

@@ -1,4 +1,4 @@
-# GitHub Tab Sweeper
+# Tab Sweeper for GitHub
 
 <img src="extension/icons/icon-128.png" width="64" align="right" alt="">
 

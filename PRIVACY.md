@@ -1,8 +1,8 @@
-# Privacy Policy – GitHub Tab Sweeper
+# Privacy Policy – Tab Sweeper for GitHub
 
 *Last updated: 2026-12-04*
 
-GitHub Tab Sweeper does not collect, store or transmit any data.
+Tab Sweeper for GitHub does not collect, store or transmit any data.
 
 - It reads the URLs of your open tabs to find GitHub issue and pull request pages.
 - In the background it updates the number on its toolbar icon when tabs change. It does this with the same local checks as below.

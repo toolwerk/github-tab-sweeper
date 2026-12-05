@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "GitHub Tab Sweeper",
-  "version": "0.8.0",
+  "name": "Tab Sweeper for GitHub",
+  "version": "0.8.1",
   "description": "Closes tabs of closed issues and merged or closed pull requests.",
   "permissions": [
     "tabs",
@@ -12,7 +12,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "GitHub Tab Sweeper",
+    "default_title": "Tab Sweeper for GitHub",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

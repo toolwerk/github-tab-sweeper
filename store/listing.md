@@ -6,9 +6,9 @@ Alles hier wird im [Developer Dashboard](https://chrome.google.com/webstore/devc
 
 ### Title
 
-GitHub Tab Sweeper
+Tab Sweeper for GitHub
 
-(Kommt aus `manifest.json`, im Dashboard nicht änderbar.)
+(Kommt aus `manifest.json`, im Dashboard nicht änderbar. Bewusst „… for GitHub“ statt „GitHub …“, wie GitHub es in seinen Markenregeln wünscht.)
 
 ### Summary (max. 132 Zeichen)
 
@@ -21,7 +21,7 @@ Kommt ebenfalls aus `manifest.json` (`description`):
 ```
 Finished an issue, merged a pull request – and the tab is still open. Multiply that by a busy week and the tab bar is full of work that is already done.
 
-GitHub Tab Sweeper finds those tabs and closes them in one click.
+Tab Sweeper for GitHub finds those tabs and closes them in one click.
 
 HOW IT WORKS
 • The toolbar icon shows how many tabs are ready to close
@@ -54,7 +54,7 @@ Not affiliated with GitHub, Inc.
 ```
 Issue erledigt, Pull Request gemergt – und der Tab ist immer noch offen. Nach einer vollen Woche ist die Tab-Leiste voll mit Arbeit, die längst fertig ist.
 
-GitHub Tab Sweeper findet diese Tabs und schließt sie mit einem Klick.
+Tab Sweeper for GitHub findet diese Tabs und schließt sie mit einem Klick.
 
 SO FUNKTIONIERT ES
 • Das Icon in der Werkzeugleiste zeigt, wie viele Tabs geschlossen werden können
