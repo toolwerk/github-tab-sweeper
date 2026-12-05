@@ -23,7 +23,7 @@ function cleanTitle(tab) {
   let t = tab.title || tab.url;
   const m = t.match(/^(.*?)(?: by [^·]+)? · (?:Issue|Pull Request) #\d+ · \S+$/);
   if (m) t = m[1];
-  return t.replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '') || t;
+  return t.replace(/^[\p{Extended_Pictographic}️‍\s]+/u, '').replace(/^#\d+\s+/, '') || t;
 }
 
 async function inspect(tab) {
@@ -201,5 +201,48 @@ document.getElementById('rescan').onclick = async () => {
 const faviconBox = document.getElementById('favicon');
 chrome.storage.sync.get({ statusFavicon: true }).then(v => { faviconBox.checked = v.statusFavicon; });
 faviconBox.onchange = () => chrome.storage.sync.set({ statusFavicon: faviconBox.checked });
+
+// Repository icons: one row per repository in the open tabs plus those you set by hand. An empty field
+// goes back to the automatic symbol.
+const firstSymbol = s => { const [g] = new Intl.Segmenter().segment(s.trim()); return g ? g.segment : ''; };
+let repoIcons = {};
+
+async function saveIcon(repo, sym) {
+  const key = repo.toLowerCase();
+  if (sym) repoIcons[key] = sym; else delete repoIcons[key];
+  await chrome.storage.sync.set({ repoIcons });
+}
+
+async function renderRepos() {
+  const open = (await itemTabs()).map(t => parseItem(t.url).repo);
+  const shown = new Map();
+  for (const r of [...open, ...Object.keys(repoIcons)]) if (!shown.has(r.toLowerCase())) shown.set(r.toLowerCase(), r);
+  const rows = [...shown.values()].sort((a, b) => a.localeCompare(b)).map(repo => {
+    const row = document.createElement('div'); row.className = 'reporow';
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = repo;
+    const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'sym';
+    inp.value = repoIcons[repo.toLowerCase()] || ''; inp.placeholder = autoSymbol(repo);
+    inp.onchange = async () => { inp.value = firstSymbol(inp.value); await saveIcon(repo, inp.value); };
+    row.append(name, inp);
+    return row;
+  });
+  document.getElementById('repos').replaceChildren(...rows);
+}
+
+document.getElementById('repoAdd').onsubmit = async e => {
+  e.preventDefault();
+  const repo = document.getElementById('addRepo').value.trim().replace(/^https:\/\/github\.com\//, '');
+  const sym = firstSymbol(document.getElementById('addSym').value);
+  if (!/^[^/\s]+\/[^/\s]+$/.test(repo) || !sym) return;
+  await saveIcon(repo, sym);
+  e.target.reset();
+  renderRepos();
+};
+
+const titleBox = document.getElementById('titlePrefix');
+titleBox.onchange = () => chrome.storage.sync.set({ titlePrefix: titleBox.checked });
+chrome.storage.sync.get({ titlePrefix: true, repoIcons: {} }).then(v => {
+  titleBox.checked = v.titlePrefix; repoIcons = v.repoIcons; renderRepos();
+});
 
 render();

@@ -16,6 +16,7 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 - Ist ein Teil der Gruppe noch offen (etwa das Issue zu einem gemergten PR), steht er ausgegraut mit „stays open“ dabei und bleibt offen
 - Titel auf bis zu zwei Zeilen, Status als GitHub-Symbol; ein Emoji vorne im Tab-Titel wird im Popup weggelassen
 - Optional zeigt der Tab auf Issue- und PR-Seiten das Status-Symbol in hellen Farben statt des GitHub-Icons, damit der Status auch in schmalen Tab-Leisten erkennbar bleibt. Abschaltbar im Popup unter „Status icon in tab“
+- Optional steht vor dem Tab-Titel ein Symbol für das Repository samt Nummer (`🌀 #417 Titel`), damit beides in schmalen Tab-Leisten sichtbar bleibt. Das Symbol wählst du im Popup unter „Repository icons“ je Repo; ohne Auswahl gibt es ein festes automatisches Symbol
 - Helles und dunkles Design, je nach Einstellung des Browsers
 - Offene Issues, offene und Draft-PRs und alle anderen GitHub-Seiten (Listen, Settings, Projects) bleiben offen
 - **Reload & rescan** lädt alle Issue- und PR-Tabs neu, wenn sie noch den Stand von vor dem Schließen zeigen
@@ -68,6 +69,7 @@ extension/              die Erweiterung, ohne Abhängigkeiten und ohne Build-Sch
   shared.js             Erkennung von Status und Verknüpfungen
   background.js         Zahl am Icon
   favicon.js            Status-Symbol als Tab-Icon (Content-Script)
+  title.js              Repo-Symbol und Nummer vor dem Tab-Titel (Content-Script)
   popup.html, popup.js  Liste und Schließen
 assets/icon.svg         Icon als Vektor
 scripts/make-icons.py   rendert die PNG-Icons (braucht Pillow)

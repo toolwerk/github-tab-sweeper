@@ -8,8 +8,9 @@ Tab Sweeper for GitHub does not collect, store or transmit any data.
 - In the background it updates the number on its toolbar icon when tabs change. It does this with the same local checks as below.
 - On those pages (`https://github.com/*` only) it reads the state badge and the favicon to tell whether the item is open, closed or merged.
 - On those pages it replaces the tab icon with the state symbol. You can turn this off in the popup.
+- On those pages it puts a symbol and the number in front of the tab title. You choose the symbols in the popup and can turn this off.
 - It closes the tabs you confirm in the popup. It never closes tabs on its own.
 
-No data leaves your browser. There is no server, no analytics, no tracking and no third-party code. The only thing it stores is that one on/off setting, in your browser's own extension storage.
+No data leaves your browser. There is no server, no analytics, no tracking and no third-party code. The only things it stores are your settings (two on/off switches and the symbols you pick for repositories), in your browser's own extension storage.
 
 Questions: open an issue at https://github.com/toolwerk/github-tab-sweeper/issues
