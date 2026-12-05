@@ -19,66 +19,44 @@ Kommt ebenfalls aus `manifest.json` (`description`):
 ### Description – English
 
 ```
-Finished an issue, merged a pull request – and the tab is still open. Multiply that by a busy week and the tab bar is full of work that is already done.
+Tab Sweeper for GitHub closes the tabs of closed issues and of merged or closed pull requests on github.com.
 
-Tab Sweeper for GitHub finds those tabs and closes them in one click.
+The number on the toolbar icon shows how many of your open tabs belong to finished issues or pull requests. Clicking the icon (or Alt+Shift+W) lists them, with linked pull requests under their issue. All are selected; uncheck the ones you want to keep and press "Close".
 
-HOW IT WORKS
-• The toolbar icon shows how many tabs are ready to close
-• Click it (or press Alt+Shift+W) to see the list: closed issues, issues closed as not planned, merged pull requests and closed pull requests
-• Everything is preselected. Uncheck what you want to keep, then press "Close"
+What stays open:
+• open issues and open or draft pull requests
+• every other page, on GitHub and elsewhere
+• the open side of a pair, for example the issue of a merged pull request (shown greyed out)
 
-ISSUES AND PULL REQUESTS TOGETHER
-Linked pull requests appear right under their issue, so you see what belongs together. One checkbox selects the whole group. If one side is still open – say the issue of a merged pull request – it shows up greyed out and stays open.
+Tabs are closed only when you press the button. If a tab was loaded before its issue was closed, "Reload & rescan" updates it.
 
-NOTHING CLOSES BEHIND YOUR BACK
-• Open issues, open and draft pull requests and all other GitHub pages are never touched
-• Tabs are only closed when you press the button
-• "Reload & rescan" refreshes tabs that were loaded before an issue was closed
+The extension reads the state from the GitHub pages you already have open. It makes no requests to the GitHub API, needs no token or sign-in, and works with private repositories. No data leaves your browser.
 
-PRIVATE BY DESIGN
-• Works with private repositories out of the box – no token, no sign-in
-• Reads only the GitHub issue and pull request pages you already have open
-• No requests to GitHub's API, no servers, no analytics, no tracking
+The popup follows your browser's light or dark theme. Issues in GitHub Projects are recognised as well.
 
-ALSO
-• Works with issues that are part of GitHub Projects
-• Follows your browser's light or dark theme
-• Open source: https://github.com/toolwerk/github-tab-sweeper
-
+Source code: https://github.com/toolwerk/github-tab-sweeper
 Not affiliated with GitHub, Inc.
 ```
 
 ### Description – Deutsch
 
 ```
-Issue erledigt, Pull Request gemergt – und der Tab ist immer noch offen. Nach einer vollen Woche ist die Tab-Leiste voll mit Arbeit, die längst fertig ist.
+Tab Sweeper for GitHub schließt die Tabs von geschlossenen Issues und von gemergten oder geschlossenen Pull Requests auf github.com.
 
-Tab Sweeper for GitHub findet diese Tabs und schließt sie mit einem Klick.
+Die Zahl am Icon in der Werkzeugleiste zeigt, wie viele deiner offenen Tabs zu erledigten Issues oder Pull Requests gehören. Ein Klick auf das Icon (oder Alt+Shift+W) listet sie auf, verknüpfte Pull Requests unter ihrem Issue. Alle sind ausgewählt; abwählen, was bleiben soll, dann „Close“.
 
-SO FUNKTIONIERT ES
-• Das Icon in der Werkzeugleiste zeigt, wie viele Tabs geschlossen werden können
-• Ein Klick darauf (oder Alt+Shift+W) zeigt die Liste: erledigte Issues, als „not planned“ geschlossene Issues, gemergte und geschlossene Pull Requests
-• Alles ist vorausgewählt. Abwählen, was bleiben soll, dann „Close“
+Was offen bleibt:
+• offene Issues und offene oder Draft-Pull-Requests
+• alle anderen Seiten, auf GitHub und anderswo
+• die offene Seite eines Paars, etwa das Issue zu einem gemergten Pull Request (ausgegraut angezeigt)
 
-ISSUES UND PULL REQUESTS ZUSAMMEN
-Verknüpfte Pull Requests stehen direkt unter ihrem Issue, so siehst du, was zusammengehört. Ein Häkchen wählt die ganze Gruppe. Ist eine Seite noch offen – etwa das Issue zu einem gemergten Pull Request –, steht sie ausgegraut dabei und bleibt offen.
+Tabs werden nur geschlossen, wenn du den Knopf drückst. Wurde ein Tab geladen, bevor sein Issue geschlossen wurde, aktualisiert ihn „Reload & rescan“.
 
-NICHTS SCHLIESST HINTER DEINEM RÜCKEN
-• Offene Issues, offene und Draft-Pull-Requests und alle anderen GitHub-Seiten bleiben unberührt
-• Tabs schließen nur, wenn du den Knopf drückst
-• „Reload & rescan“ lädt Tabs neu, die noch den Stand von vor dem Schließen zeigen
+Die Erweiterung liest den Status aus den GitHub-Seiten, die du ohnehin offen hast. Sie stellt keine Anfragen an die GitHub-API, braucht kein Token und keine Anmeldung und funktioniert mit privaten Repositories. Keine Daten verlassen den Browser.
 
-DATENSCHUTZ EINGEBAUT
-• Funktioniert sofort mit privaten Repositories – kein Token, keine Anmeldung
-• Liest nur die Issue- und Pull-Request-Seiten auf GitHub, die du ohnehin offen hast
-• Keine Anfragen an die GitHub-API, keine Server, keine Statistik, kein Tracking
+Das Popup folgt dem hellen oder dunklen Design des Browsers. Issues in GitHub Projects werden ebenfalls erkannt.
 
-AUSSERDEM
-• Funktioniert auch mit Issues in GitHub Projects
-• Folgt dem hellen oder dunklen Design des Browsers
-• Open Source: https://github.com/toolwerk/github-tab-sweeper
-
+Quellcode: https://github.com/toolwerk/github-tab-sweeper
 Kein Angebot von GitHub, Inc.
 ```
 
@@ -95,11 +73,11 @@ English (dazu Deutsch als weitere Sprache)
 | Feld | Datei |
 |---|---|
 | Store icon (128×128) | `extension/icons/icon-128.png` |
-| Screenshots (1280×800, bis zu 5, in dieser Reihenfolge) | `store/screenshot-1-hero.png` … `store/screenshot-5-privacy.png` |
+| Screenshots (1280×800, bis zu 5, in dieser Reihenfolge) | `store/screenshot-1-before.png` … `store/screenshot-5-themes.png` |
 | Small promo tile (440×280) | `store/promo-small-440x280.png` |
 | Marquee promo tile (1400×560, optional) | `store/promo-marquee-1400x560.png` |
 
-Alle Bilder erzeugt `npm run screenshots` neu.
+Alle Bilder erzeugt `npm run screenshots` neu. Bild 1 und 2 sowie die große Kachel bauen auf echten Screenshots aus Brave in `store/source/` auf (Tabs aus `cli/cli`, vor und nach dem Schließen).
 
 ### Additional fields
 

@@ -24,7 +24,7 @@ Repo klonen und den Ordner `extension/` als entpackte Erweiterung laden (siehe [
    ```
    Das Paket liegt danach in `dist/github-tab-sweeper-<version>.zip`.
 2. Im Dashboard „New item“ → ZIP hochladen.
-3. Die Reiter der Reihe nach mit den Texten und Bildern aus [store/listing.md](../store/listing.md) ausfüllen: „Store listing“, „Privacy practices“, „Distribution“.
+3. `npm run store-fields` baut `dist/store-fields.html`, eine Seite mit allen Feldern und Kopier-Knöpfen. Damit die Reiter der Reihe nach ausfüllen (Quelle der Texte: [store/listing.md](../store/listing.md)): „Store listing“, „Privacy practices“, „Distribution“.
 4. „Submit for review“. Die Prüfung dauert meist wenige Tage, mit `tabs` und Host-Zugriff manchmal etwas länger.
 
 ### Neue Version

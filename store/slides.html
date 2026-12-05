@@ -2,50 +2,36 @@
 <html><head><meta charset="utf-8">
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Inter", system-ui, sans-serif; color: #f4f2fa; overflow: hidden;
-    background: radial-gradient(1200px 700px at 15% 20%, #4b2f86 0, #231a3d 45%, #141220 100%); }
-  .slide { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; gap: 64px; padding: 0 80px; }
-  .copy { flex: 0 0 auto; }
-  .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 600; color: #cbbcf5; margin-bottom: 26px; }
-  .eyebrow img { width: 40px; height: 40px; }
-  h1 { font-size: 58px; line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 22px; font-weight: 800; }
-  p { font-size: 24px; line-height: 1.45; color: #c4bdd8; margin: 0; }
-  .visual { flex: 1; display: flex; justify-content: center; align-items: center; position: relative; }
-  .crop { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,.12);
-    box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.3); }
+  body { margin: 0; overflow: hidden; background: #0d1117; color: #e6edf3; font-family: system-ui, sans-serif; }
+  .slide { width: 100vw; height: 100vh; display: flex; flex-direction: column; }
+  .cap { flex: none; height: 90px; display: flex; align-items: center; gap: 16px; padding: 0 44px;
+    font-size: 27px; font-weight: 500; letter-spacing: -0.005em; border-bottom: 1px solid #262c36; background: #161b22; }
+  .cap img { width: 34px; height: 34px; }
+  .body { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 40px; }
+  .shot { position: absolute; left: 0; top: 0; width: 100%; }
+  .crop { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid #30363d; }
   .crop img { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
-  .toolbar { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 22px; border-radius: 18px;
-    background: #2b2a33; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 30px 70px rgba(0,0,0,.5); }
-  .toolbar .url { width: 300px; height: 44px; border-radius: 22px; background: #1e1d24; color: #a9a8b2; font-size: 18px;
-    display: flex; align-items: center; padding: 0 18px; }
-  .toolbar .other { width: 26px; height: 26px; border-radius: 6px; background: #4a4953; }
-  .ext { position: relative; width: 52px; height: 52px; border-radius: 10px; background: #3d3c47; display: flex; align-items: center; justify-content: center; }
-  .ext img { width: 30px; height: 30px; }
-  .badge { position: absolute; right: -6px; bottom: -2px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px;
-    background: #8250df; color: #fff; font: 700 16px/26px system-ui; text-align: center; border: 2px solid #2b2a33; }
-  .pair { display: flex; gap: 28px; align-items: flex-start; }
-  .label { text-align: center; color: #b7aed2; font-size: 18px; margin-top: 14px; font-weight: 600; }
-  .stack { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
-  .points { margin-top: 30px; display: grid; gap: 14px; }
-  .points div { display: flex; gap: 12px; align-items: center; font-size: 21px; color: #ddd6f0; }
-  .points b { width: 30px; height: 30px; border-radius: 50%; background: rgba(163,113,247,.25); color: #d9c8ff;
-    display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex: none; }
-  /* small tile + marquee */
-  .tile { flex-direction: column; justify-content: center; gap: 0; padding: 0 28px; text-align: center; }
-  .tile img.logo { width: 92px; height: 92px; margin-bottom: 16px; }
-  .tile .name { font-size: 34px; font-weight: 800; letter-spacing: -0.01em; }
-  .tile .tag { font-size: 18px; color: #c4bdd8; margin-top: 6px; }
+  .label { text-align: center; color: #8b949e; font-size: 18px; margin-top: 12px; }
+  .tile { align-items: center; justify-content: center; text-align: center; background: #161b22; }
+  .tile img { width: 96px; height: 96px; margin-bottom: 18px; }
+  .tile .name { font-size: 32px; font-weight: 700; }
+  .tile .tag { font-size: 18px; color: #8b949e; margin-top: 6px; }
+  .marquee { flex-direction: row; }
+  .marquee .left { width: 470px; padding: 0 48px; display: flex; flex-direction: column; justify-content: center; gap: 18px; background: #161b22; border-right: 1px solid #262c36; }
+  .marquee .left img { width: 64px; height: 64px; }
+  .marquee .left .name { font-size: 34px; font-weight: 700; }
+  .marquee .left .tag { font-size: 21px; color: #8b949e; line-height: 1.4; }
+  .marquee .right { flex: 1; position: relative; overflow: hidden; }
 </style></head>
 <body><div id="root"></div>
 <script>
-// Called by scripts/screenshots.js with the popup screenshots and the element boxes measured in them.
-// shot: { src, scale (device pixels per CSS px), w, h, header, groups: [{ text, box }] }
-// Zoom is capped so the crop fits into maxW x maxH.
-function crop(shot, box, zoom, pad = 0, maxW = 660, maxH = 720, style = '') {
+// Called by scripts/screenshots.js. Real browser screenshots come from store/source/,
+// the zoomed popup crops from the rendered popup (shot: { src, scale, w, h, header, groups }).
+function crop(shot, box, zoom, pad = 0, maxW = 1180, maxH = 660) {
   const b = { x: box.x - pad, y: box.y - pad, w: box.w + 2 * pad, h: box.h + 2 * pad };
   zoom = Math.min(zoom, maxW / b.w, maxH / b.h);
   const k = zoom / shot.scale;
-  return `<div class="crop" style="width:${b.w * zoom}px;height:${b.h * zoom}px;${style}">
+  return `<div class="crop" style="width:${b.w * zoom}px;height:${b.h * zoom}px">
     <img src="${shot.src}" style="width:${shot.w * shot.scale * k}px;transform:translate(${-b.x * zoom}px,${-b.y * zoom}px)"></div>`;
 }
 const full = s => ({ x: 0, y: 0, w: s.w, h: s.h });
@@ -54,52 +40,30 @@ const union = (...bs) => {
   const x = Math.min(...bs.map(b => b.x)), y = Math.min(...bs.map(b => b.y));
   return { x, y, w: Math.max(...bs.map(b => b.x + b.w)) - x, h: Math.max(...bs.map(b => b.y + b.h)) - y };
 };
-const eyebrow = icon => `<div class="eyebrow"><img src="${icon}">Tab Sweeper for GitHub</div>`;
-const toolbar = (n, icon) => `<div class="toolbar"><div class="url">github.com/…/issues</div><div class="other"></div>
-  <div class="ext"><img src="${icon}"><span class="badge">${n}</span></div></div>`;
+const cap = (icon, text) => `<div class="cap"><img src="${icon}">${text}</div>`;
 
 function render(n, d) {
-  const { dark, light, icon, badge } = d;
+  const { dark, light, icon, before, after } = d;
   const S = {
-    hero: () => `<div class="slide">
-      <div class="copy" style="width:420px">${eyebrow(icon)}
-        <h1>Close finished GitHub tabs in one click</h1>
-        <p>Closed issues and merged or closed pull requests go. Everything you are still working on stays.</p></div>
-      <div class="visual">${crop(dark, full(dark), 1.5, 0, 640, 740)}</div></div>`,
-    groups: () => `<div class="slide">
-      <div class="copy" style="width:420px">${eyebrow(icon)}
-        <h1>Issues and their pull requests, together</h1>
-        <p>Linked pull requests sit right under their issue. One checkbox selects the whole group.</p></div>
-      <div class="visual">${crop(dark, union(group(dark, '#15231'), group(dark, '#15174')), 1.6, 6)}</div></div>`,
-    count: () => `<div class="slide">
-      <div class="copy" style="width:400px">${eyebrow(icon)}
-        <h1>See at a glance what is done</h1>
-        <p>The toolbar icon counts the tabs ready to close. The popup breaks them down by state.</p></div>
-      <div class="visual"><div class="stack">${toolbar(badge, icon)}${crop(dark, dark.header, 1.6, 0, 680)}</div></div></div>`,
-    open: () => `<div class="slide">
-      <div class="copy" style="width:420px">${eyebrow(icon)}
-        <h1>Open work stays open</h1>
-        <p>Nothing closes without your click. Open issues, drafts and all other pages are left alone.</p>
-        <div class="points"><div><b>✓</b>Still-open counterparts are shown greyed out</div>
-        <div><b>✓</b>Uncheck anything you want to keep</div>
-        <div><b>✓</b>Reload &amp; rescan for tabs loaded before a merge</div></div></div>
-      <div class="visual">${crop(dark, group(dark, 'stays open'), 1.6, 6)}</div></div>`,
-    privacy: () => `<div class="slide">
-      <div class="copy" style="width:380px">${eyebrow(icon)}
-        <h1>Private repos, no token</h1>
-        <p>It reads only the GitHub pages you already have open. No API calls, no account, no tracking.</p>
-        <p style="margin-top:18px">Follows your light or dark theme.</p></div>
-      <div class="visual"><div style="position:relative;width:660px;height:600px">
-        ${crop(light, union(light.header, light.groups[0].box), 1.3, 0, 520, 600, 'position:absolute;left:0;top:20px')}
-        ${crop(dark, union(dark.header, dark.groups[0].box), 1.3, 0, 520, 600, 'position:absolute;left:140px;top:250px')}
-      </div></div></div>`,
-    tile: () => `<div class="slide tile"><img class="logo" src="${icon}">
-      <div class="name">Tab Sweeper for GitHub</div><div class="tag">Close finished issue &amp; PR tabs</div></div>`,
-    marquee: () => `<div class="slide" style="padding:0 90px">
-      <div class="copy" style="width:560px">${eyebrow(icon)}
-        <h1>Close finished GitHub tabs in one click</h1>
-        <p>Closed issues and merged pull requests go, open work stays.</p></div>
-      <div class="visual">${crop(dark, union(dark.header, dark.groups[0].box, dark.groups[1].box), 1.2, 0, 620, 470)}</div></div>`,
+    before: () => `<div class="slide">${cap(icon, 'The badge counts tabs of finished issues and pull requests. One click lists them.')}
+      <div class="body"><img class="shot" src="${before}"></div></div>`,
+    after: () => `<div class="slide">${cap(icon, 'After “Close 13 tabs”: only open issues and pull requests are left.')}
+      <div class="body"><img class="shot" src="${after}"></div></div>`,
+    groups: () => `<div class="slide">${cap(icon, 'Linked pull requests are listed under their issue. One checkbox selects the group.')}
+      <div class="body">${crop(dark, union(group(dark, '#15231'), group(dark, '#15174')), 1.9, 8)}</div></div>`,
+    open: () => `<div class="slide">${cap(icon, 'An open issue stays open, even when its pull request is closed.')}
+      <div class="body">${crop(dark, union(dark.header, group(dark, 'stays open')), 1.9, 0)}</div></div>`,
+    themes: () => `<div class="slide">${cap(icon, 'Light and dark, following the browser. Works with private repositories, no token.')}
+      <div class="body">
+        <div>${crop(light, union(light.header, light.groups[0].box, light.groups[1].box), 1.2, 0, 560, 600)}<div class="label">Light</div></div>
+        <div>${crop(dark, union(dark.header, dark.groups[0].box, dark.groups[1].box), 1.2, 0, 560, 600)}<div class="label">Dark</div></div>
+      </div></div>`,
+    tile: () => `<div class="slide tile"><img src="${icon}"><div class="name">Tab Sweeper for GitHub</div>
+      <div class="tag">Close tabs of finished issues and PRs</div></div>`,
+    marquee: () => `<div class="slide marquee"><div class="left"><img src="${icon}">
+      <div class="name">Tab Sweeper for GitHub</div>
+      <div class="tag">Closes tabs of closed issues and merged or closed pull requests.</div></div>
+      <div class="right"><img src="${before}" style="position:absolute;width:1300px;right:-20px;top:-30px"></div></div>`,
   };
   document.getElementById('root').innerHTML = S[n]();
   return Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));

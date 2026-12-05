@@ -4,7 +4,8 @@
   "description": "Tooling for screenshots and packaging; the extension itself has no dependencies.",
   "scripts": {
     "screenshots": "node scripts/screenshots.js",
-    "package": "scripts/package.sh"
+    "package": "scripts/package.sh",
+    "store-fields": "python3 scripts/store-fields.py"
   },
   "devDependencies": {
     "playwright-core": "^1.60.0"

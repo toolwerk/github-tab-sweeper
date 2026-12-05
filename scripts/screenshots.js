@@ -86,9 +86,14 @@ async function slide(ctx, name, size, data) {
 
   // Store images are rendered at 1x so they come out at the exact sizes the store asks for.
   const ctx1 = await chromium.launch({ channel: 'chromium' }).then(b => b.newContext({ deviceScaleFactor: 1 }));
-  const data = { dark, light, icon: 'file://' + path.join(EXT, 'icons', 'icon-128.png'), badge: dark.badge };
+  const data = {
+    dark, light, icon: 'file://' + path.join(EXT, 'icons', 'icon-128.png'),
+    // Real Brave window with tabs from cli/cli, before and after closing.
+    before: 'file://' + path.join(STORE, 'source', 'brave-before.png'),
+    after: 'file://' + path.join(STORE, 'source', 'brave-after.png'),
+  };
   const shot = { width: 1280, height: 800 };
-  for (const [i, n] of ['hero', 'groups', 'count', 'open', 'privacy'].entries()) {
+  for (const [i, n] of ['before', 'after', 'groups', 'open', 'themes'].entries()) {
     await slide(ctx1, n, shot, data);
     fs.renameSync(path.join(STORE, `${n}.png`), path.join(STORE, `screenshot-${i + 1}-${n}.png`));
   }
