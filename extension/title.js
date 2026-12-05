@@ -14,12 +14,13 @@
     const item = parseItem(location.href);
     const prefix = item ? (cfg.repoIcon ? `${repoSymbol(item.repo, cfg.repoIcons)} ` : '') + (cfg.titleNumber ? `#${item.number} ` : '') : '';
     if (!prefix) return restore();
-    if (document.title.startsWith(prefix)) return;
     let base = document.title;
-    if (applied !== null && base === applied) base = original; // symbol changed: start from GitHub's title again
-    original = base;
+    if (applied !== null && base === applied) base = original; // our own title: start from GitHub's again
     const m = base.match(/^(.*?)(?: by [^·]+)? · (?:Issue|Pull Request) #\d+ · \S+$/);
-    applied = prefix + (m ? m[1] : base);
+    const next = prefix + (m ? m[1] : base);
+    if (document.title === next) return;
+    original = base;
+    applied = next;
     document.title = applied;
   }
 

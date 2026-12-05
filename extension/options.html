@@ -31,6 +31,10 @@
   input.sym { width: 52px; text-align: center; font-size: 17px; padding: 3px 4px; }
   #repoAdd { display: flex; gap: 10px; padding: 12px 0; }
   #repoAdd #addRepo { flex: 1; }
+  .picker { position: absolute; z-index: 10; width: 316px; display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; padding: 6px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .picker button { background: none; padding: 3px 0; font-size: 18px; line-height: 1.3; border-radius: 6px; }
+  .picker button:hover { background: var(--chip); }
   button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; }
 </style>
 </head>
@@ -49,7 +53,7 @@
   <p class="hint">Repositories in your open tabs are listed. An empty field uses an automatic symbol, which stays the same for the same repository name.</p>
   <div id="repos"></div>
   <form id="repoAdd"><input type="text" id="addRepo" placeholder="owner/repo"><input type="text" class="sym" id="addSym" placeholder="🙂"><button>Add</button></form>
-  <p class="hint">Use the form for repositories that are not open in a tab right now.</p>
+  <p class="hint">Use the form for repositories that are not open in a tab right now. Without a symbol it takes the suggestion shown in the field, based on the name.</p>
 
   <script src="shared.js"></script>
   <script src="options.js"></script>

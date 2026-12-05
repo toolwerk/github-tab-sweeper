@@ -101,3 +101,20 @@ function autoSymbol(repo) {
 function repoSymbol(repo, icons) {
   return (icons || {})[repo.toLowerCase()] || autoSymbol(repo);
 }
+
+// Suggestion for a repository by keywords in its name, or null. Only offered when adding a repository.
+const NAME_HINTS = [
+  [/security|auth|crypto|vault/, '🔒'], [/plugin|extension|addon/, '🧩'], [/doc|wiki|knowledge|guide/, '📚'],
+  [/test|(^|[-_])qa([-_]|$)/, '✅'], [/design|theme|style|css|(^|[-_])ui([-_]|$)/, '🎨'], [/docker|k8s|infra|deploy|devops|server/, '🐳'],
+  [/mobile|ios|android|phone/, '📱'], [/shop|store|pay|billing|invoice|rechnung/, '🛒'], [/mail|chat|message|slack/, '✉️'],
+  [/(^|[-_])ai([-_]|$)|agent|llm|gpt|claude|ml/, '🤖'], [/data|(^|[-_])db([-_]|$)|sql|postgres|mysql/, '🗄️'],
+  [/(^|[-_])api([-_]|$)/, '🔌'], [/tool|cli|util|script/, '🔧'], [/config|dotfiles|setting/, '⚙️'],
+  [/map|geo|route/, '🗺️'], [/game|play/, '🎮'], [/build|release|(^|[-_])ci([-_]|$)/, '🏗️'],
+  [/web|site|www|frontend|landing/, '🌐'], [/app|service|backend/, '📦'],
+];
+
+function suggestSymbol(name) {
+  const n = (name.includes('/') ? name.split('/')[1] : name).toLowerCase();
+  const hit = n && NAME_HINTS.find(([re]) => re.test(n));
+  return hit ? hit[1] : null;
+}
