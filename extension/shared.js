@@ -15,7 +15,17 @@ function readPageState() {
   const svg = document.querySelector(
     '[class*="StateLabel-StateLabel"] svg, span.State svg, [data-testid="header-state"] svg'
   );
-  const octicon = svg ? ([...svg.classList].find(c => /^octicon-/.test(c)) || '') : '';
+  let octicon = svg ? ([...svg.classList].find(c => /^octicon-/.test(c)) || '') : '';
+  // An issue in a project with a status field ("In review") shows that status instead of Open/Closed, with a
+  // project icon. The real state is still in the badge's data-status.
+  if (!octicon) {
+    const badge = document.querySelector('[data-testid="header-state"][data-status], [class*="StateLabel-StateLabel"][data-status]');
+    const ds = (badge?.getAttribute('data-status') || '').toLowerCase();
+    const skip = /not planned|duplicate/i.test(badge?.textContent || '');
+    octicon = { open: 'octicon-issue-opened', closed: skip ? 'octicon-skip' : 'octicon-issue-closed',
+      pullopened: 'octicon-git-pull-request', pullmerged: 'octicon-git-merge', pullclosed: 'octicon-git-pull-request-closed',
+      pulldraft: 'octicon-git-pull-request-draft' }[ds] || '';
+  }
   const isPull = /\/pull\/\d+/.test(location.pathname);
   const sel = isPull
     ? '[data-testid="sticky-sidebar"] a[href*="/issues/"], #partial-discussion-sidebar a[data-hovercard-type="issue"]'
