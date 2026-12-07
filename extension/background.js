@@ -30,7 +30,7 @@ async function injectIntoOpenTabs() {
   for (const tab of await chrome.tabs.query({ url: 'https://github.com/*' })) {
     if (tab.discarded) continue; // content scripts run when it is loaded again
     try {
-      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['shared.js', 'favicon.js', 'title.js'] });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['shared.js', 'picker.js', 'favicon.js', 'title.js', 'badge.js'] });
     } catch (_) { /* not scriptable */ }
   }
 }

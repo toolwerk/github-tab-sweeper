@@ -226,4 +226,36 @@ document.getElementById('settings').onclick = async () => {
   window.close();
 };
 
+// "This repository": the symbol of the tab you came from, changeable right here without opening the settings.
+async function initHere() {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  const repo = repoOfUrl(tab?.url);
+  if (!repo) return;
+  const key = repo.toLowerCase();
+  const box = document.getElementById('here'), btn = document.getElementById('hbtn'), del = document.getElementById('hdel');
+  const note = document.getElementById('hnote');
+  let { repoIcons = {}, repoIcon = false } = await chrome.storage.sync.get({ repoIcons: {}, repoIcon: false });
+  const show = () => {
+    const own = repoIcons[key];
+    btn.textContent = own || '🙂'; btn.classList.toggle('none', !own);
+    del.style.visibility = own ? 'visible' : 'hidden';
+    note.hidden = repoIcon;
+  };
+  const save = async sym => {
+    ({ repoIcons = {} } = await chrome.storage.sync.get({ repoIcons: {} })); // not from an older copy
+    if (sym) repoIcons[key] = sym; else delete repoIcons[key];
+    await chrome.storage.sync.set({ repoIcons });
+    show();
+  };
+  document.getElementById('hrepo').textContent = repo;
+  btn.onclick = () => {
+    document.body.style.minHeight = '340px'; // room for the picker
+    SymbolPicker.open(btn, save, suggest(repo), { onClose: () => { document.body.style.minHeight = ''; } });
+  };
+  del.onclick = () => save('');
+  box.hidden = false;
+  show();
+}
+initHere();
+
 render();

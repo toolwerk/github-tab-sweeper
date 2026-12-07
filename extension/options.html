@@ -40,12 +40,6 @@
   button.del:hover { background: var(--chip); color: #f85149; }
   #repoAdd { display: flex; gap: 10px; padding: 12px 0; }
   #repoAdd #addRepo { flex: 1; }
-  .picker { position: absolute; z-index: 10; width: 316px; padding: 6px;
-    background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
-  .picker > input { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
-  .picker .grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; max-height: 232px; overflow-y: auto; color: var(--muted); font-size: 12.5px; }
-  .picker button { background: none; padding: 3px 0; font-size: 18px; line-height: 1.3; border-radius: 6px; }
-  .picker button:hover { background: var(--chip); filter: none; }
   button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 14px; cursor: pointer; font: inherit; transition: background .12s, filter .12s; }
   button:hover { filter: brightness(1.15); }
   button:active { filter: brightness(.95); }
@@ -61,6 +55,8 @@
     <span>Puts the symbol you chose for a repository in front of the title, for example <i>🌀 Title</i>. Repositories without a symbol stay as they are. You choose the symbols below.</span></span></label>
   <label class="opt"><input type="checkbox" id="titleNumber"><span><b>Issue or PR number in the tab title</b>
     <span>Puts the number in front of the title, for example <i>#417 Title</i>. GitHub puts it at the end, where narrow tab strips cut it off.</span></span></label>
+  <label class="opt"><input type="checkbox" id="pageButton"><span><b>Symbol button on GitHub pages</b>
+    <span>Shows a small button in the corner of repository pages. It shows the repository's symbol, and a click lets you choose or remove it right there, without coming back to this page.</span></span></label>
 
   <h2>Repository icons</h2>
   <p class="hint">Only repositories you choose a symbol for get one. All others keep their tab title as it is.</p>
@@ -70,6 +66,7 @@
   <p class="hint">The form is for repositories that are not open in a tab right now. The button suggests a symbol from the name when it finds one.</p>
 
   <script src="shared.js"></script>
+  <script src="picker.js"></script>
   <script src="options.js"></script>
 </body>
 </html>
