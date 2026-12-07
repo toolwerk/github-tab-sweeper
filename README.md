@@ -15,7 +15,8 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 - Issues und ihre PRs stehen zusammen: das Issue oben, verknüpfte PRs eingerückt darunter. Das Häkchen am Issue wählt die ganze Gruppe an oder ab
 - Ist ein Teil der Gruppe noch offen (etwa das Issue zu einem gemergten PR), steht er ausgegraut mit „stays open“ dabei und bleibt offen
 - Titel auf bis zu zwei Zeilen, Status als GitHub-Symbol; ein Emoji vorne im Tab-Titel wird im Popup weggelassen
-- Optional zeigt der Tab auf Issue- und PR-Seiten das Status-Symbol in hellen Farben statt des GitHub-Icons, damit der Status auch in schmalen Tab-Leisten erkennbar bleibt. Abschaltbar im Popup unter „Status icon in tab“
+- Vier Dinge sind **optional und standardmäßig aus**, einzeln einschaltbar auf der Einstellungsseite (Popup → „Settings“): das Status-Symbol als Tab-Icon (grün offen, lila erledigt oder gemergt, rot PR geschlossen, grau Draft oder not planned), ein Symbol für das Repository vor dem Tab-Titel die Issue- oder PR-Nummer vor dem Tab-Titel (`🌀 #417 Titel`) und ein kleiner Knopf in der Ecke von Repo-Seiten, mit dem du das Symbol direkt auf GitHub wählst oder entfernst. So bleibt in schmalen Tab-Leisten alles sichtbar. Das Symbol je Repo wählst du ebenfalls dort, per Auswahlfeld mit Textsuche (zum Beispiel „besen“ oder „mail“) oder mit einem eigenen Emoji, das du in die Suche einfügst; beim Hinzufügen schlägt die Erweiterung eines nach dem Repo-Namen vor (`api` 🔌, `alarm` 🔔, …). Das Symbol steht auf allen Seiten des Repos (Code, Actions, Pull-Request-Liste …), die Nummer nur bei Issues und PRs. Nur Repos mit eigenem Symbol bekommen eines, alle anderen behalten ihren Titel; die Liste in den Einstellungen folgt den offenen Tabs, und die Zeile des Repos, in dem du gerade bist, ist markiert und wechselt mit dem Tab; ein Eintrag lässt sich wieder entfernen
+- Im Popup steht oben das Repo des aktiven Tabs mit einem Emoji-Knopf, um sein Symbol zu setzen, ohne die Einstellungen zu öffnen
 - Helles und dunkles Design, je nach Einstellung des Browsers
 - Offene Issues, offene und Draft-PRs und alle anderen GitHub-Seiten (Listen, Settings, Projects) bleiben offen
 - **Reload & rescan** lädt alle Issue- und PR-Tabs neu, wenn sie noch den Stand von vor dem Schließen zeigen
@@ -67,7 +68,11 @@ Keine Daten verlassen den Browser, es gibt keinen Server und kein Tracking. Deta
 extension/              die Erweiterung, ohne Abhängigkeiten und ohne Build-Schritt
   shared.js             Erkennung von Status und Verknüpfungen
   background.js         Zahl am Icon
+  picker.js             Symbolauswahl mit Suche (Popup, Einstellungen, Seite)
   favicon.js            Status-Symbol als Tab-Icon (Content-Script)
+  badge.js              Knopf auf GitHub-Seiten zum Wählen des Symbols (Content-Script)
+  title.js              Repo-Symbol und Nummer vor dem Tab-Titel (Content-Script)
+  options.html, options.js  Einstellungsseite
   popup.html, popup.js  Liste und Schließen
 assets/icon.svg         Icon als Vektor
 scripts/make-icons.js   rendert die PNG-Icons aus assets/icon.svg (braucht Playwright)

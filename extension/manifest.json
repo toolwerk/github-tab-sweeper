@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab Sweeper for GitHub",
-  "version": "0.9.0",
+  "version": "0.11.0",
   "description": "Closes tabs of closed issues and merged or closed pull requests.",
   "permissions": [
     "tabs",
@@ -37,9 +37,13 @@
   "content_scripts": [
     {
       "matches": ["https://github.com/*"],
-      "js": ["shared.js", "favicon.js"]
+      "js": ["shared.js", "picker.js", "favicon.js", "title.js", "badge.js"]
     }
   ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "background": {
     "service_worker": "background.js"
   }
