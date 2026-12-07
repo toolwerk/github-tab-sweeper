@@ -44,6 +44,14 @@
   footer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
   button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
   button:disabled { background: var(--btn-off); color: var(--muted); cursor: default; }
+  label.opt { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; cursor: pointer; user-select: none; }
+  label.opt input { appearance: none; margin: 0; width: 30px; height: 17px; border-radius: 9px; background: var(--btn-off);
+    position: relative; cursor: pointer; transition: background .15s; }
+  label.opt input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%;
+    background: var(--fg); opacity: .7; transition: transform .15s, opacity .15s; }
+  label.opt input:checked { background: var(--blue); }
+  label.opt input:checked::after { transform: translateX(13px); background: #fff; opacity: 1; }
+  label.opt input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   button.secondary { background: var(--btn2); color: var(--fg); }
 </style>
 </head>
@@ -57,6 +65,7 @@
   <footer>
     <button id="close" disabled>Close</button>
     <button id="rescan" class="secondary" title="Reload all GitHub issue and PR tabs, then scan again">Reload &amp; rescan</button>
+    <label class="opt" title="Show the issue or PR state as the tab icon, in bright colours"><input type="checkbox" id="favicon"><span>Status icon in tab</span></label>
   </footer>
   <script src="shared.js"></script>
   <script src="popup.js"></script>
