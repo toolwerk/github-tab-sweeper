@@ -175,11 +175,18 @@ function renderSummary() {
     ['closed', 'issue', 'closed'], ['not-planned', 'issue', 'not planned'],
     ['merged', 'pull', 'merged'], ['pr-closed', 'pull', 'PR closed'],
   ];
+  // A chip also switches its kind on or off in the list: all checked -> uncheck them, otherwise check them all.
+  const boxesOf = state => [...document.querySelectorAll('#list input[data-key]')].filter(cb => current.get(cb.dataset.key)?.state === state);
   const chips = order.map(([state, kind, label]) => {
     const n = done.filter(i => i.state === state).length;
     if (!n) return null;
-    const c = document.createElement('span'); c.className = 'chip';
-    c.append(stateIcon(state, kind), `${n} ${label}`);
+    const boxes = boxesOf(state), on = boxes.filter(cb => cb.checked).length;
+    const c = document.createElement('button'); c.type = 'button';
+    c.className = `chip${on === 0 ? ' off' : on < boxes.length ? ' some' : ''}`;
+    c.setAttribute('aria-pressed', on > 0);
+    c.title = on === boxes.length ? `Deselect all ${label}` : `Select all ${label}`;
+    c.append(stateIcon(state, kind), on > 0 && on < boxes.length ? `${on} of ${n} ${label}` : `${n} ${label}`);
+    c.onclick = () => { const all = on === boxes.length; boxes.forEach(cb => { cb.checked = !all; }); update(); };
     return c;
   }).filter(Boolean);
   const box = document.getElementById('summary');
