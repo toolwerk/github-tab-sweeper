@@ -10,7 +10,7 @@ Browser-Erweiterung für Brave, Chrome und andere Chromium-Browser: schließt mi
 
 - Das Icon in der Werkzeugleiste zeigt als Zahl, wie viele Tabs geschlossen werden können, und aktualisiert sich, sobald sich Tabs ändern
 - Klick aufs Icon oder **Alt+Shift+W** öffnet eine Liste aller erledigten Issues und PRs in deinen offenen Tabs
-- Oben steht, wie viele der offenen Issue- und PR-Tabs erledigt sind, aufgeteilt nach closed, not planned, merged und PR closed
+- Oben steht, wie viele der offenen Issue- und PR-Tabs erledigt sind, aufgeteilt nach closed, not planned, merged und PR closed. Die Kapseln lassen sich anklicken: Ein Klick auf „merged“ wählt alle gemergten PRs ab (oder wieder an), so schließt du zum Beispiel nur die gemergten
 - Alles ist vorausgewählt; abwählen, was bleiben soll, dann „Close N tabs“
 - Issues und ihre PRs stehen zusammen: das Issue oben, verknüpfte PRs eingerückt darunter. Das Häkchen am Issue wählt die ganze Gruppe an oder ab
 - Ist ein Teil der Gruppe noch offen (etwa das Issue zu einem gemergten PR), steht er ausgegraut mit „stays open“ dabei und bleibt offen
