@@ -38,6 +38,7 @@ const OCTICON_STATE = {
   'octicon-git-merge': 'merged',
   'octicon-issue-closed': 'closed',
   'octicon-skip': 'not-planned',
+  'octicon-duplicate': 'not-planned',
   'octicon-git-pull-request-closed': 'pr-closed',
   'octicon-issue-opened': 'open',
   'octicon-git-pull-request': 'open',
