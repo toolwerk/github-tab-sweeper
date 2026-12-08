@@ -1,5 +1,5 @@
 // Settings page: three opt-in switches and the symbol per repository. Everything is stored in chrome.storage.sync.
-const SWITCHES = ['statusFavicon', 'repoIcon', 'titleNumber', 'pageButton'];
+const SWITCHES = ['statusFavicon', 'projectIcon', 'repoIcon', 'titleNumber', 'pageButton'];
 let repoIcons = {};
 
 const segs = s => [...new Intl.Segmenter().segment(s)].map(g => g.segment);
@@ -123,7 +123,7 @@ for (const id of SWITCHES) {
   document.getElementById(id).onchange = e => chrome.storage.sync.set({ [id]: e.target.checked });
 }
 
-chrome.storage.sync.get({ statusFavicon: false, repoIcon: false, titleNumber: false, pageButton: false, repoIcons: {} }).then(async v => {
+chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: false, titleNumber: false, pageButton: false, repoIcons: {} }).then(async v => {
   for (const id of SWITCHES) document.getElementById(id).checked = v[id];
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
