@@ -103,8 +103,10 @@ function markMatch() {
   const key = existingIcon() ? repoName().toLowerCase() : null;
   for (const el of document.querySelectorAll('.reporow')) el.classList.toggle('match', el.dataset.repo === key);
 }
+// The symbol the button would save: your choice, else the one the repository already has, else a suggestion from the name.
+const addSymbol = () => validRepo(repoName()) ? (addChoice || existingIcon() || suggest(repoName())) : null;
 function updateAdd() {
-  const r = repoName(), ok = validRepo(r), had = existingIcon(), sym = ok ? (addChoice || had || suggest(r)) : null;
+  const r = repoName(), ok = validRepo(r), had = existingIcon(), sym = addSymbol();
   addBtn.disabled = !ok || !sym || sym === had;
   addBtn.textContent = had ? 'Update' : 'Add';
   addMsg.className = 'hint' + (r && !ok ? ' err' : '');
@@ -122,7 +124,7 @@ document.getElementById('repoAdd').onsubmit = async e => {
   e.preventDefault();
   const repo = repoName();
   if (!validRepo(repo)) return;
-  const sym = addChoice || suggest(repo);
+  const sym = addSymbol();
   if (!sym || sym === existingIcon()) return;
   await saveIcon(repo, sym);
   addChoice = null; e.target.reset(); updateAdd(); renderRepos();
@@ -168,6 +170,7 @@ chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: fa
   for (const id of SWITCHES) { document.getElementById(id).checked = v[id]; showDemo(id); }
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
+  updateAdd(); // the browser may have restored a repository into the form
   await startCurrent();
   showCurrent();
 });
