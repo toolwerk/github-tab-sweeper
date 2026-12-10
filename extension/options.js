@@ -1,4 +1,4 @@
-// Settings page: three opt-in switches and the symbol per repository. Everything is stored in chrome.storage.sync.
+// Settings page: the opt-in switches, each with a small example, and the symbol per repository. Everything is stored in chrome.storage.sync.
 const SWITCHES = ['statusFavicon', 'projectIcon', 'repoIcon', 'titleNumber', 'pageButton'];
 let repoIcons = {};
 
@@ -119,12 +119,43 @@ document.getElementById('repoAdd').onsubmit = async e => {
 };
 updateAdd();
 
+// A small "without / with" example under every switch. Schematic, built from the same octicons and colours the
+// extension uses. The "with" row is dimmed while the switch is off.
+const svgIcon = (paths, color) =>
+  `<svg viewBox="0 0 16 16" fill="${color}">${paths.map(d => `<path d="${d}"/>`).join('')}</svg>`;
+const oct = (name, color) => svgIcon(OCTICONS[name], color);
+const PLAIN_ICON = '<svg viewBox="0 0 16 16" fill="currentColor" opacity=".45"><circle cx="8" cy="8" r="7"/></svg>';
+const PROJECT_ICON = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="hsl(40, 90%, 65%)" stroke-width="1.5"/>'
+  + '<path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" fill="hsl(40, 90%, 65%)"/></svg>';
+const TITLE = 'Fix login error on the settings page · Issue #42 · acme/web';
+const PR_TITLE = 'Add dark mode · Pull Request #57 · acme/web';
+const tab = (icon, title) => `<div class="tab">${icon}<span>${title}</span></div>`;
+const page = button => `<div class="page"><i></i>${button ? '<b>🌀</b>' : ''}</div>`;
+
+const DEMOS = {
+  statusFavicon: [tab(PLAIN_ICON, TITLE) + tab(PLAIN_ICON, PR_TITLE),
+    tab(oct('issue-opened', GREEN[0]), TITLE) + tab(oct('git-merge', PURPLE[0]), PR_TITLE)],
+  projectIcon: [tab(oct('issue-opened', GREEN[0]), TITLE), tab(PROJECT_ICON, TITLE)],
+  repoIcon: [tab(PLAIN_ICON, TITLE), tab(PLAIN_ICON, '🌀 ' + TITLE)],
+  titleNumber: [tab(PLAIN_ICON, TITLE), tab(PLAIN_ICON, '#42 ' + TITLE)],
+  pageButton: [page(false), page(true)],
+};
+
+for (const [id, [without, withIt]] of Object.entries(DEMOS)) {
+  const demo = document.createElement('div');
+  demo.className = 'demo off'; demo.id = id + 'Demo';
+  demo.innerHTML = `<div class="row"><span class="lbl">Without</span>${without}</div>`
+    + `<div class="row with"><span class="lbl">With</span>${withIt}</div>`;
+  document.getElementById(id).closest('label').after(demo);
+}
+const showDemo = id => document.getElementById(id + 'Demo').classList.toggle('off', !document.getElementById(id).checked);
+
 for (const id of SWITCHES) {
-  document.getElementById(id).onchange = e => chrome.storage.sync.set({ [id]: e.target.checked });
+  document.getElementById(id).onchange = e => { chrome.storage.sync.set({ [id]: e.target.checked }); showDemo(id); };
 }
 
 chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: false, titleNumber: false, pageButton: false, repoIcons: {} }).then(async v => {
-  for (const id of SWITCHES) document.getElementById(id).checked = v[id];
+  for (const id of SWITCHES) { document.getElementById(id).checked = v[id]; showDemo(id); }
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
   await startCurrent();
@@ -147,5 +178,5 @@ chrome.tabs.onUpdated.addListener((id, info) => { if (info.url || info.status ==
 // Changes made elsewhere (another settings tab, another profile through sync) show up here too.
 chrome.storage.onChanged.addListener(c => {
   if (c.repoIcons) { repoIcons = cleanIcons(c.repoIcons.newValue); renderRepos(); }
-  for (const id of SWITCHES) if (c[id]) document.getElementById(id).checked = c[id].newValue === true;
+  for (const id of SWITCHES) if (c[id]) { document.getElementById(id).checked = c[id].newValue === true; showDemo(id); }
 });
