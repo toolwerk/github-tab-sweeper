@@ -134,8 +134,8 @@ const page = button => `<div class="page"><i></i>${button ? '<b>🌀</b>' : ''}<
 
 const DEMOS = {
   statusFavicon: [tab(PLAIN_ICON, TITLE) + tab(PLAIN_ICON, PR_TITLE),
-    tab(oct('issue-opened', '#56d364'), TITLE) + tab(oct('git-merge', '#c297ff'), PR_TITLE)],
-  projectIcon: [tab(oct('issue-opened', '#56d364'), TITLE), tab(PROJECT_ICON, TITLE)],
+    tab(oct('issue-opened', GREEN[0]), TITLE) + tab(oct('git-merge', PURPLE[0]), PR_TITLE)],
+  projectIcon: [tab(oct('issue-opened', GREEN[0]), TITLE), tab(PROJECT_ICON, TITLE)],
   repoIcon: [tab(PLAIN_ICON, TITLE), tab(PLAIN_ICON, '🌀 ' + TITLE)],
   titleNumber: [tab(PLAIN_ICON, TITLE), tab(PLAIN_ICON, '#42 ' + TITLE)],
   pageButton: [page(false), page(true)],
