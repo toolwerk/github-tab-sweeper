@@ -1,0 +1,17 @@
+{
+  "format": 2,
+  "projekt": {
+    "owner": "toolwerk",
+    "nummer": 19
+  },
+  "review": {
+    "regeln": [
+      {
+        "muster": [
+          "assets/**"
+        ],
+        "linsen": []
+      }
+    ]
+  }
+}
