@@ -55,7 +55,7 @@ async function renderRepos() {
   const byName = (a, b) => a.localeCompare(b);
 
   const row = (repo, own) => {
-    const el = document.createElement('div'); el.className = 'reporow';
+    const el = document.createElement('div'); el.className = 'reporow'; el.dataset.repo = repo.toLowerCase();
     const name = Object.assign(document.createElement('span'), { className: 'name', textContent: repo });
     if (repo.toLowerCase() === currentRepo) {
       el.classList.add('current');
@@ -87,6 +87,7 @@ async function renderRepos() {
       auto.sort(byName).map(r => row(r, ''))));
   }
   document.getElementById('repos').replaceChildren(...parts);
+  markMatch();
   if (SymbolPicker.anchor && !SymbolPicker.anchor.isConnected) SymbolPicker.close();
 }
 
@@ -96,12 +97,23 @@ const addMsg = document.getElementById('addMsg');
 let addChoice = null;
 const repoName = () => addRepo.value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, '');
 const validRepo = r => /^[^/\s]+\/[^/\s]+$/.test(r);
+// A repository that already has a symbol is marked in the list, and the button replaces its symbol ("Update").
+const existingIcon = () => validRepo(repoName()) ? repoIcons[repoName().toLowerCase()] || '' : '';
+function markMatch() {
+  const key = existingIcon() ? repoName().toLowerCase() : null;
+  for (const el of document.querySelectorAll('.reporow')) el.classList.toggle('match', el.dataset.repo === key);
+}
+// The symbol the button would save: your choice, else the one the repository already has, else a suggestion from the name.
+const addSymbol = () => validRepo(repoName()) ? (addChoice || existingIcon() || suggest(repoName())) : null;
 function updateAdd() {
-  const r = repoName(), ok = validRepo(r), sym = ok ? (addChoice || suggest(r)) : null;
-  addBtn.disabled = !ok || !sym;
+  const r = repoName(), ok = validRepo(r), had = existingIcon(), sym = addSymbol();
+  addBtn.disabled = !ok || !sym || sym === had;
+  addBtn.textContent = had ? 'Update' : 'Add';
   addMsg.className = 'hint' + (r && !ok ? ' err' : '');
   addMsg.textContent = r && !ok ? 'Enter the repository as owner/repo, for example toolwerk/github-tab-sweeper.'
+    : had ? `This repository already has the symbol ${had}. Choose another one with the button and click Update to replace it.`
     : ok && !sym ? 'No suggestion for this name. Choose a symbol with the 🙂 button.' : '';
+  markMatch();
   addPick.textContent = sym || '🙂';
   addPick.classList.toggle('auto', !addChoice);
 }
@@ -112,8 +124,8 @@ document.getElementById('repoAdd').onsubmit = async e => {
   e.preventDefault();
   const repo = repoName();
   if (!validRepo(repo)) return;
-  const sym = addChoice || suggest(repo);
-  if (!sym) return;
+  const sym = addSymbol();
+  if (!sym || sym === existingIcon()) return;
   await saveIcon(repo, sym);
   addChoice = null; e.target.reset(); updateAdd(); renderRepos();
 };
@@ -125,8 +137,8 @@ const svgIcon = (paths, color) =>
   `<svg viewBox="0 0 16 16" fill="${color}">${paths.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 const oct = (name, color) => svgIcon(OCTICONS[name], color);
 const PLAIN_ICON = '<svg viewBox="0 0 16 16" fill="currentColor" opacity=".45"><circle cx="8" cy="8" r="7"/></svg>';
-const PROJECT_ICON = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="hsl(40, 90%, 65%)" stroke-width="1.5"/>'
-  + '<path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" fill="hsl(40, 90%, 65%)"/></svg>';
+const PROJECT_ICON = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="hsl(135, 55%, 65%)" stroke-width="1.5"/>'
+  + '<path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" fill="hsl(135, 55%, 65%)"/></svg>';
 const TITLE = 'Fix login error on the settings page · Issue #42 · acme/web';
 const PR_TITLE = 'Add dark mode · Pull Request #57 · acme/web';
 const tab = (icon, title) => `<div class="tab">${icon}<span>${title}</span></div>`;
@@ -144,7 +156,7 @@ const DEMOS = {
 for (const [id, [without, withIt]] of Object.entries(DEMOS)) {
   const demo = document.createElement('div');
   demo.className = 'demo off'; demo.id = id + 'Demo';
-  demo.innerHTML = `<div class="row"><span class="lbl">Without</span>${without}</div>`
+  demo.innerHTML = `<div class="row without"><span class="lbl">Without</span>${without}</div>`
     + `<div class="row with"><span class="lbl">With</span>${withIt}</div>`;
   document.getElementById(id).closest('label').after(demo);
 }
@@ -158,6 +170,7 @@ chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: fa
   for (const id of SWITCHES) { document.getElementById(id).checked = v[id]; showDemo(id); }
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
+  updateAdd(); // the browser may have restored a repository into the form
   await startCurrent();
   showCurrent();
 });
@@ -177,6 +190,6 @@ chrome.tabs.onRemoved.addListener(refreshOpen);
 chrome.tabs.onUpdated.addListener((id, info) => { if (info.url || info.status === 'complete') refreshOpen(); });
 // Changes made elsewhere (another settings tab, another profile through sync) show up here too.
 chrome.storage.onChanged.addListener(c => {
-  if (c.repoIcons) { repoIcons = cleanIcons(c.repoIcons.newValue); renderRepos(); }
+  if (c.repoIcons) { repoIcons = cleanIcons(c.repoIcons.newValue); renderRepos(); updateAdd(); }
   for (const id of SWITCHES) if (c[id]) { document.getElementById(id).checked = c[id].newValue === true; showDemo(id); }
 });
