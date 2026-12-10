@@ -136,7 +136,7 @@ const svgIcon = (paths, color) =>
 const oct = (name, color) => svgIcon(OCTICONS[name], color);
 const PLAIN_ICON = '<svg viewBox="0 0 16 16" fill="currentColor" opacity=".45"><circle cx="8" cy="8" r="7"/></svg>';
 const PROJECT_ICON = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="hsl(135, 55%, 65%)" stroke-width="1.5"/>'
-  + '<path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" fill="hsl(40, 90%, 65%)"/></svg>';
+  + '<path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" fill="hsl(135, 55%, 65%)"/></svg>';
 const TITLE = 'Fix login error on the settings page · Issue #42 · acme/web';
 const PR_TITLE = 'Add dark mode · Pull Request #57 · acme/web';
 const tab = (icon, title) => `<div class="tab">${icon}<span>${title}</span></div>`;
