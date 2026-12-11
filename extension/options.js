@@ -136,8 +136,9 @@ function markMatch() {
   for (const el of document.querySelectorAll('.reporow')) el.classList.toggle('match', el.dataset.repo === key);
 }
 // The symbol the button would save: your choice, else the one the repository already has, else a suggestion from the name.
-// The suggestion only counts while no tab icon is chosen, so choosing just a tab icon does not add an emoji too.
-const addSymbol = () => validRepo(repoName()) ? (addChoice || existingIcon() || (addTabChoice ? null : suggest(repoName()))) : null;
+// The suggestion only counts while there is no tab icon (chosen or stored), so a tab icon alone does not add an emoji too.
+const addSymbol = () => validRepo(repoName())
+  ? (addChoice || existingIcon() || (addTabChoice || existingTabIcon() ? null : suggest(repoName()))) : null;
 // The tab icon the button would save: your choice, else the one the repository already has.
 const addTabIcon = () => validRepo(repoName()) ? (addTabChoice || existingTabIcon()) : null;
 // Something to save: an emoji or a tab icon that differs from what the repository has.
