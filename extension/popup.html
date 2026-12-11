@@ -26,6 +26,8 @@
   #here .hlabel { color: var(--muted); font-size: 11.5px; display: block; }
   #here button.emoji { background: var(--chip); color: var(--fg); font-size: 18px; line-height: 1.3; padding: 3px 10px; min-width: 52px; }
   #here button.emoji.none { opacity: .6; }
+  #here button.emoji { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  #here button.emoji svg { width: 18px; height: 18px; }
   #here button.hdel { background: none; color: var(--muted); padding: 4px 8px; font-size: 13px; line-height: 1; }
   #here button.hdel:hover { color: #f85149; background: var(--chip); }
   #hnote { margin: 0; padding: 0 12px 8px; color: var(--muted); font-size: 11.5px; border-bottom: 1px solid var(--line); }
@@ -37,7 +39,9 @@
   button.chip:not(:disabled):hover { filter: brightness(.93); }
   .chip .icon { margin: 0; width: 14px; height: 14px; }
   main { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 6px; }
-  .repo { color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 10px 6px 2px; }
+  .repo { color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 10px 6px 2px;
+    display: flex; align-items: center; gap: 6px; }
+  .repo svg { width: 12px; height: 12px; flex: none; }
   .group { padding: 2px 0; border-bottom: 1px solid var(--line); }
   .group:last-child { border-bottom: 0; }
   .item { display: grid; grid-template-columns: 16px 16px 1fr; gap: 8px; align-items: start; padding: 5px 6px; border-radius: 6px; cursor: pointer; }
@@ -82,6 +86,7 @@
     <button id="settings" class="secondary" style="margin-left:auto" title="Tab icon, repository icons and tab title">Settings</button>
   </footer>
   <script src="shared.js"></script>
+  <script src="lucide.js"></script>
   <script src="picker.js"></script>
   <script src="popup.js"></script>
 </body>
