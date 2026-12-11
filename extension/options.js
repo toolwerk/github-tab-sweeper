@@ -178,6 +178,7 @@ function lockProject() {
 for (const id of SWITCHES) {
   document.getElementById(id).onchange = e => { chrome.storage.sync.set({ [id]: e.target.checked }); showDemo(id); lockProject(); };
 }
+lockProject(); // locked until the stored settings say otherwise
 
 chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: false, titleNumber: false, pageButton: false, repoIcons: {} }).then(async v => {
   for (const id of SWITCHES) { document.getElementById(id).checked = v[id]; showDemo(id); }
