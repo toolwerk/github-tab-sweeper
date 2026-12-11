@@ -147,7 +147,8 @@ function parseTabIcon(v) {
   }
   if (kind === 'm') {
     const g = [...new Intl.Segmenter().segment(body.trim())].map(s => s.segment);
-    if (!g.length || g.length > MONOGRAM_MAX || g.some(s => /\p{Extended_Pictographic}|\s/u.test(s))) return null;
+    // No emoji, spaces or control and direction marks, and at most a few code points per character (no "Zalgo" text).
+    if (!g.length || g.length > MONOGRAM_MAX || g.some(s => /\p{Extended_Pictographic}|\s|\p{C}/u.test(s) || [...s].length > 3)) return null;
     return { kind: 'monogram', text: g.join(''), color };
   }
   return null;
