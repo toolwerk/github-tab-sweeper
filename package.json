@@ -4,11 +4,13 @@
   "description": "Tooling for screenshots and packaging; the extension itself has no dependencies.",
   "scripts": {
     "icons": "node scripts/make-icons.js",
+    "lucide": "node scripts/lucide-icons.js",
     "screenshots": "node scripts/screenshots.js",
     "package": "scripts/package.sh",
     "store-fields": "python3 scripts/store-fields.py"
   },
   "devDependencies": {
+    "lucide-static": "1.90.0",
     "playwright-core": "^1.60.0"
   }
 }

@@ -115,6 +115,7 @@ async function render() {
   const list = document.getElementById('list');
   busy('Scanning…');
   current = await scan();
+  const { repoTabIcons = {} } = await chrome.storage.sync.get({ repoTabIcons: {} });
   const groups = buildGroups(current);
   const unknown = [...current.values()].filter(i => i.state === 'unknown');
 
@@ -123,7 +124,10 @@ async function render() {
   let lastRepo = null;
   for (const g of groups) {
     if (repos.size > 1 && g.repo !== lastRepo) {
-      list.append(Object.assign(document.createElement('div'), { className: 'repo', textContent: g.repo }));
+      const head = Object.assign(document.createElement('div'), { className: 'repo', textContent: g.repo });
+      const tabIcon = tabIconOf(g.repo, repoTabIcons);
+      if (tabIcon) head.prepend(tabIconNode(tabIcon));
+      list.append(head);
       lastRepo = g.repo;
     }
     const box = document.createElement('div'); box.className = 'group';
@@ -241,25 +245,39 @@ async function initHere() {
   const key = repo.toLowerCase();
   const box = document.getElementById('here'), btn = document.getElementById('hbtn'), del = document.getElementById('hdel');
   const note = document.getElementById('hnote');
-  let { repoIcons = {}, repoIcon = false } = await chrome.storage.sync.get({ repoIcons: {}, repoIcon: false });
+  let { repoIcons = {}, repoTabIcons = {}, repoIcon = false } =
+    await chrome.storage.sync.get({ repoIcons: {}, repoTabIcons: {}, repoIcon: false });
+  // The button shows the tab icon and the emoji side by side, whichever there are.
   const show = () => {
-    const own = repoIcons[key];
-    btn.textContent = own || '🙂'; btn.classList.toggle('none', !own);
-    del.style.visibility = own ? 'visible' : 'hidden';
-    note.hidden = repoIcon;
+    const own = repoIcons[key], tabIcon = tabIconOf(repo, repoTabIcons);
+    btn.replaceChildren(...(tabIcon ? [tabIconNode(tabIcon)] : []), ...(own || !tabIcon ? [own || '🙂'] : []));
+    btn.classList.toggle('none', !own && !tabIcon);
+    del.style.visibility = own || tabIcon ? 'visible' : 'hidden';
+    note.hidden = repoIcon || (!own && !!tabIcon); // the note is about the emoji in the title
   };
+  // Each change reads the stored value first, not the one from an older copy of this popup.
   const save = async sym => {
-    ({ repoIcons = {} } = await chrome.storage.sync.get({ repoIcons: {} })); // not from an older copy
+    ({ repoIcons = {} } = await chrome.storage.sync.get({ repoIcons: {} }));
     if (sym) repoIcons[key] = sym; else delete repoIcons[key];
     await chrome.storage.sync.set({ repoIcons });
     show();
   };
+  const saveTabIcon = async value => {
+    ({ repoTabIcons = {} } = await chrome.storage.sync.get({ repoTabIcons: {} }));
+    if (value) repoTabIcons[key] = value; else delete repoTabIcons[key];
+    await chrome.storage.sync.set({ repoTabIcons });
+    show();
+  };
   document.getElementById('hrepo').textContent = repo;
   btn.onclick = () => {
-    document.body.style.minHeight = '340px'; // room for the picker
-    SymbolPicker.open(btn, save, suggest(repo), { onClose: () => { document.body.style.minHeight = ''; } });
+    document.body.style.minHeight = '440px'; // room for the picker with its tabs, colours and grid
+    SymbolPicker.open(btn, save, suggest(repo), {
+      onClose: () => { document.body.style.minHeight = ''; },
+      onRemove: repoIcons[key] ? () => save('') : null,
+      tabIcon: repoTabIcons[key], onPickTabIcon: saveTabIcon, onRemoveTabIcon: () => saveTabIcon(''),
+    });
   };
-  del.onclick = () => save('');
+  del.onclick = async () => { await save(''); await saveTabIcon(''); };
   box.hidden = false;
   show();
 }

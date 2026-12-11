@@ -1,6 +1,9 @@
-// Settings page: the opt-in switches, each with a small example, and the symbol per repository. Everything is stored in chrome.storage.sync.
+// Settings page: the opt-in switches, each with a small example, and the tab icon and symbol per repository.
+// Everything is stored in chrome.storage.sync.
 const SWITCHES = ['statusFavicon', 'projectIcon', 'repoIcon', 'titleNumber', 'pageButton'];
 let repoIcons = {};
+let repoTabIcons = {};
+const validTabIcons = () => Object.keys(repoTabIcons).filter(k => parseTabIcon(repoTabIcons[k]));
 
 const segs = s => [...new Intl.Segmenter().segment(s)].map(g => g.segment);
 const isEmoji = g => /\p{Extended_Pictographic}/u.test(g);
@@ -33,10 +36,25 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => { try { setCurrent(repo
 chrome.tabs.onUpdated.addListener((id, info, tab) => { if (tab.active && info.url) setCurrent(repoOfUrl(tab.url)); });
 
 
+// chrome.storage.sync allows 8 KB per key. When a save fails, the reason shows under the form.
+async function store(values) {
+  try {
+    await chrome.storage.sync.set(values);
+  } catch (e) {
+    addMsg.className = 'hint err';
+    addMsg.textContent = `Could not save: ${e.message || e}`;
+    throw e;
+  }
+}
 async function saveIcon(repo, sym) {
   const key = repo.toLowerCase();
   if (sym) repoIcons[key] = sym; else delete repoIcons[key];
-  await chrome.storage.sync.set({ repoIcons });
+  await store({ repoIcons });
+}
+async function saveTabIcon(repo, value) {
+  const key = repo.toLowerCase();
+  if (value) repoTabIcons[key] = value; else delete repoTabIcons[key];
+  await store({ repoTabIcons });
 }
 
 // Two groups: the repositories with a symbol of your own, and the ones that only appear because a tab is open
@@ -50,24 +68,34 @@ async function openRepos() {
 
 async function renderRepos() {
   const open = await openRepos();
-  const mine = Object.keys(repoIcons).map(k => open.find(r => r.toLowerCase() === k) || k);
-  const auto = open.filter(r => !repoIcons[r.toLowerCase()]);
+  const keys = [...new Set([...Object.keys(repoIcons), ...validTabIcons()])];
+  const mine = keys.map(k => open.find(r => r.toLowerCase() === k) || k);
+  const auto = open.filter(r => !keys.includes(r.toLowerCase()));
   const byName = (a, b) => a.localeCompare(b);
 
-  const row = (repo, own) => {
+  const row = repo => {
+    const key = repo.toLowerCase(), own = repoIcons[key] || '', tabIcon = tabIconOf(repo, repoTabIcons);
     const el = document.createElement('div'); el.className = 'reporow'; el.dataset.repo = repo.toLowerCase();
     const name = Object.assign(document.createElement('span'), { className: 'name', textContent: repo });
     if (repo.toLowerCase() === currentRepo) {
       el.classList.add('current');
       name.append(Object.assign(document.createElement('span'), { className: 'tag', textContent: 'current tab' }));
     }
+    const pick = (anchor, startTab) => SymbolPicker.open(anchor, async sym => { await saveIcon(repo, sym); renderRepos(); }, suggest(repo), {
+      startTab, onRemove: own ? async () => { await saveIcon(repo, ''); renderRepos(); } : null,
+      tabIcon: repoTabIcons[key], onPickTabIcon: async v => { await saveTabIcon(repo, v); renderRepos(); },
+      onRemoveTabIcon: async () => { await saveTabIcon(repo, ''); renderRepos(); },
+    });
+    const tbtn = document.createElement('button'); tbtn.type = 'button'; tbtn.className = 'emojibtn tabbtn' + (tabIcon ? '' : ' auto');
+    if (tabIcon) tbtn.append(tabIconNode(tabIcon)); else tbtn.textContent = '—';
+    tbtn.title = 'Choose a tab icon'; tbtn.onclick = () => pick(tbtn, tabIcon?.kind === 'monogram' ? 'monogram' : 'icons');
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'emojibtn' + (own ? '' : ' auto');
-    btn.textContent = own || '🙂'; btn.title = 'Choose a symbol';
-    btn.onclick = () => SymbolPicker.open(btn, async sym => { await saveIcon(repo, sym); renderRepos(); }, suggest(repo));
+    btn.textContent = own || '🙂'; btn.title = 'Choose a symbol for the title';
+    btn.onclick = () => pick(btn, 'emoji');
     const del = document.createElement('button'); del.type = 'button'; del.className = 'del'; del.textContent = '✕';
-    del.title = 'Remove this symbol'; del.style.visibility = own ? 'visible' : 'hidden';
-    del.onclick = async () => { await saveIcon(repo, ''); renderRepos(); };
-    el.append(name, btn, del);
+    del.title = 'Remove the tab icon and the symbol'; del.style.visibility = own || tabIcon ? 'visible' : 'hidden';
+    del.onclick = async () => { await saveIcon(repo, ''); await saveTabIcon(repo, ''); renderRepos(); };
+    el.append(name, tbtn, btn, del);
     return el;
   };
   const group = (title, note, rows) => {
@@ -79,13 +107,14 @@ async function renderRepos() {
   };
 
   const parts = [];
-  parts.push(group('Your symbols', mine.length ? '' : 'None yet. Click the 🙂 of a repository below, or use the form, to choose one.',
-    mine.sort(byName).map(r => row(r, repoIcons[r.toLowerCase()]))));
+  parts.push(group('Your icons and symbols', mine.length ? '' : 'None yet. Click the — or 🙂 of a repository below, or use the form, to choose one.',
+    mine.sort(byName).map(r => row(r))));
   if (auto.length) {
-    parts.push(group('Open in a tab, no symbol yet',
-      'These are listed only because a tab of them is open, so you can give them a symbol. Without one, their tab titles stay as they are.',
-      auto.sort(byName).map(r => row(r, ''))));
+    parts.push(group('Open in a tab, nothing chosen yet',
+      'These are listed only because a tab of them is open, so you can give them a tab icon or symbol. Without one, their tabs stay as they are.',
+      auto.sort(byName).map(r => row(r))));
   }
+  showRepoDemo();
   document.getElementById('repos').replaceChildren(...parts);
   markMatch();
   if (SymbolPicker.anchor && !SymbolPicker.anchor.isConnected) SymbolPicker.close();
@@ -94,40 +123,60 @@ async function renderRepos() {
 // Adding a repository that is not open in a tab. The button stays off until the name is valid.
 const addRepo = document.getElementById('addRepo'), addPick = document.getElementById('addPick'), addBtn = document.getElementById('addBtn');
 const addMsg = document.getElementById('addMsg');
-let addChoice = null;
+let addChoice = null; // emoji chosen in the form
+let addTabChoice = null; // tab icon chosen in the form
 const repoName = () => addRepo.value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\/$/, '');
 const validRepo = r => /^[^/\s]+\/[^/\s]+$/.test(r);
 // A repository that already has a symbol is marked in the list, and the button replaces its symbol ("Update").
 const existingIcon = () => validRepo(repoName()) ? repoIcons[repoName().toLowerCase()] || '' : '';
+const existingTabIcon = () => validRepo(repoName()) && parseTabIcon(repoTabIcons[repoName().toLowerCase()])
+  ? repoTabIcons[repoName().toLowerCase()] : '';
 function markMatch() {
-  const key = existingIcon() ? repoName().toLowerCase() : null;
+  const key = existingIcon() || existingTabIcon() ? repoName().toLowerCase() : null;
   for (const el of document.querySelectorAll('.reporow')) el.classList.toggle('match', el.dataset.repo === key);
 }
 // The symbol the button would save: your choice, else the one the repository already has, else a suggestion from the name.
-const addSymbol = () => validRepo(repoName()) ? (addChoice || existingIcon() || suggest(repoName())) : null;
+// The suggestion only counts while there is no tab icon (chosen or stored), so a tab icon alone does not add an emoji too.
+const addSymbol = () => validRepo(repoName())
+  ? (addChoice || existingIcon() || (addTabChoice || existingTabIcon() ? null : suggest(repoName()))) : null;
+// The tab icon the button would save: your choice, else the one the repository already has.
+const addTabIcon = () => validRepo(repoName()) ? (addTabChoice || existingTabIcon()) : null;
+// Something to save: an emoji or a tab icon that differs from what the repository has.
+const addChanges = () => {
+  const sym = addSymbol(), tab = addTabIcon();
+  return { sym: sym && sym !== existingIcon() ? sym : null, tab: tab && tab !== existingTabIcon() ? tab : null };
+};
 function updateAdd() {
-  const r = repoName(), ok = validRepo(r), had = existingIcon(), sym = addSymbol();
-  addBtn.disabled = !ok || !sym || sym === had;
-  addBtn.textContent = had ? 'Update' : 'Add';
+  const r = repoName(), ok = validRepo(r), had = existingIcon(), hadTab = existingTabIcon(), sym = addSymbol();
+  const { sym: newSym, tab: newTab } = addChanges();
+  addBtn.disabled = !ok || (!newSym && !newTab);
+  addBtn.textContent = had || hadTab ? 'Update' : 'Add';
   addMsg.className = 'hint' + (r && !ok ? ' err' : '');
   addMsg.textContent = r && !ok ? 'Enter the repository as owner/repo, for example toolwerk/github-tab-sweeper.'
-    : had ? `This repository already has the symbol ${had}. Choose another one with the button and click Update to replace it.`
-    : ok && !sym ? 'No suggestion for this name. Choose a symbol with the 🙂 button.' : '';
+    : had || hadTab ? 'This repository already has a tab icon or symbol. Choose another one with the button and click Update to replace it.'
+    : ok && !sym && !addTabIcon() ? 'No suggestion for this name. Choose a tab icon or symbol with the 🙂 button.' : '';
   markMatch();
-  addPick.textContent = sym || '🙂';
-  addPick.classList.toggle('auto', !addChoice);
+  const tabSpec = parseTabIcon(addTabIcon());
+  addPick.replaceChildren(...(tabSpec ? [tabIconNode(tabSpec)] : []), ...(sym || !tabSpec ? [sym || '🙂'] : []));
+  addPick.classList.toggle('auto', !addChoice && !addTabChoice);
 }
 addRepo.oninput = updateAdd;
-addPick.onclick = () => SymbolPicker.open(addPick, sym => { addChoice = sym; updateAdd(); }, validRepo(repoName()) ? suggest(repoName()) : null);
+addPick.onclick = () => SymbolPicker.open(addPick, sym => { addChoice = sym; updateAdd(); }, validRepo(repoName()) ? suggest(repoName()) : null, {
+  tabIcon: addTabIcon() || undefined, onPickTabIcon: v => { addTabChoice = v; updateAdd(); },
+  onRemoveTabIcon: addTabChoice ? () => { addTabChoice = null; updateAdd(); } : null,
+});
 
 document.getElementById('repoAdd').onsubmit = async e => {
   e.preventDefault();
   const repo = repoName();
   if (!validRepo(repo)) return;
-  const sym = addSymbol();
-  if (!sym || sym === existingIcon()) return;
-  await saveIcon(repo, sym);
-  addChoice = null; e.target.reset(); updateAdd(); renderRepos();
+  const { sym, tab } = addChanges();
+  if (!sym && !tab) return;
+  try {
+    if (sym) await saveIcon(repo, sym);
+    if (tab) await saveTabIcon(repo, tab);
+  } catch (_) { return; } // the reason shows under the form
+  addChoice = null; addTabChoice = null; e.target.reset(); updateAdd(); renderRepos();
 };
 updateAdd();
 
@@ -158,13 +207,44 @@ const DEMOS = {
   pageButton: [page(false), page(true)],
 };
 
-for (const [id, [without, withIt]] of Object.entries(DEMOS)) {
+const demoBox = (id, without, withIt) => {
   const demo = document.createElement('div');
   demo.className = 'demo off'; demo.id = id + 'Demo';
   demo.innerHTML = `<div class="row without"><span class="lbl">Without</span>${without}</div>`
     + `<div class="row with"><span class="lbl">With</span>${withIt}</div>`;
-  document.getElementById(id).closest('label').after(demo);
+  return demo;
+};
+for (const [id, [without, withIt]] of Object.entries(DEMOS)) document.getElementById(id).closest('label').after(demoBox(id, without, withIt));
+
+// The tab icon: an example repository with a Lucide icon. The "with" row is the one that applies as soon as a
+// repository has a tab icon. Built from our own data only.
+const DEMO_ICON = { kind: 'icon', name: 'plug', color: 'orange' };
+const DEMO_SVG = tabIconSvg(DEMO_ICON);
+const repoDemo = demoBox('repoIcons', tab(GITHUB_ICON, 'acme/web'), tab(DEMO_SVG, 'acme/web'));
+document.getElementById('repos').before(repoDemo);
+const showRepoDemo = () => repoDemo.classList.toggle('off', !validTabIcons().length);
+
+// Issue and PR pages: one row per mode, the chosen one normal, the other dimmed.
+const ISSUE_SVG = oct('issue-opened', GREEN[0]), PR_SVG = oct('git-merge', PURPLE[0]);
+const badged = state => tabIconWithBadge(DEMO_ICON, state.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+const MODE_TABS = {
+  status: [DEMO_SVG, ISSUE_SVG, PR_SVG],
+  badge: [DEMO_SVG, badged(ISSUE_SVG), badged(PR_SVG)],
+};
+const modeDemo = document.createElement('div'); modeDemo.className = 'demo';
+modeDemo.innerHTML = Object.entries(MODE_TABS).map(([mode, icons]) =>
+  `<div class="row" data-mode="${mode}"><span class="lbl">${mode === 'status' ? 'Status symbol' : 'With status badge'}</span>`
+  + icons.map((icon, i) => tab(icon, ['Code', 'Issue #42', 'PR #57'][i], 'tiny')).join('') + '</div>').join('');
+const modeBox = document.getElementById('tabIconModeBox');
+modeBox.querySelector('.hint').before(modeDemo);
+// The mode only matters while the status icon is on, so it is hidden otherwise. The stored value stays.
+function showMode(mode) {
+  if (mode) for (const r of modeBox.querySelectorAll('input')) r.checked = r.value === mode;
+  const chosen = modeBox.querySelector('input:checked')?.value || 'status';
+  for (const r of modeDemo.querySelectorAll('.row')) r.classList.toggle('dim', r.dataset.mode !== chosen);
+  modeBox.hidden = !document.getElementById('statusFavicon').checked;
 }
+for (const r of modeBox.querySelectorAll('input')) r.onchange = () => { chrome.storage.sync.set({ tabIconMode: r.value }); showMode(); };
 const showDemo = id => document.getElementById(id + 'Demo').classList.toggle('off', !document.getElementById(id).checked);
 // The project status replaces the status icon, so it only works while that one is on. Its stored value stays.
 function lockProject() {
@@ -176,13 +256,16 @@ function lockProject() {
 }
 
 for (const id of SWITCHES) {
-  document.getElementById(id).onchange = e => { chrome.storage.sync.set({ [id]: e.target.checked }); showDemo(id); lockProject(); };
+  document.getElementById(id).onchange = e => { chrome.storage.sync.set({ [id]: e.target.checked }); showDemo(id); lockProject(); showMode(); };
 }
 lockProject(); // locked until the stored settings say otherwise
 
-chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: false, titleNumber: false, pageButton: false, repoIcons: {} }).then(async v => {
+chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: false, titleNumber: false, pageButton: false,
+  repoIcons: {}, repoTabIcons: {}, tabIconMode: 'status' }).then(async v => {
   for (const id of SWITCHES) { document.getElementById(id).checked = v[id]; showDemo(id); }
   lockProject();
+  showMode(v.tabIconMode === 'badge' ? 'badge' : 'status');
+  repoTabIcons = v.repoTabIcons || {}; // entries this version does not know stay untouched
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
   updateAdd(); // the browser may have restored a repository into the form
@@ -206,6 +289,8 @@ chrome.tabs.onUpdated.addListener((id, info) => { if (info.url || info.status ==
 // Changes made elsewhere (another settings tab, another profile through sync) show up here too.
 chrome.storage.onChanged.addListener(c => {
   if (c.repoIcons) { repoIcons = cleanIcons(c.repoIcons.newValue); renderRepos(); updateAdd(); }
+  if (c.repoTabIcons) { repoTabIcons = c.repoTabIcons.newValue || {}; renderRepos(); updateAdd(); }
   for (const id of SWITCHES) if (c[id]) { document.getElementById(id).checked = c[id].newValue === true; showDemo(id); }
-  if (c.statusFavicon) lockProject();
+  if (c.statusFavicon) { lockProject(); showMode(); }
+  if (c.tabIconMode) showMode(c.tabIconMode.newValue === 'badge' ? 'badge' : 'status');
 });

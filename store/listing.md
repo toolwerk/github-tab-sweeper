@@ -107,7 +107,7 @@ Reads the state badge (open, closed, merged) and the linked issues or pull reque
 
 **storage**
 ```
-Remembers the settings: which of the optional tab changes are switched on (state symbol as tab icon, repository symbol and number in the tab title, symbol button on repository pages), and the symbols the user picks for repositories. Stored in the browser, never sent anywhere.
+Remembers the settings: which of the optional tab changes are switched on (state symbol as tab icon, repository symbol and number in the tab title, symbol button on repository pages), what issue and pull request pages show, and the tab icons (an icon or one or two letters with a colour) and symbols the user picks for repositories. Stored in the browser's extension storage, which the browser syncs to the user's other devices when sync is on; never sent anywhere else.
 ```
 
 **Host permission (https://github.com/*)**

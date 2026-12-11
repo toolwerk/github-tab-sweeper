@@ -35,6 +35,16 @@
   .demo .tab svg { flex: none; width: 14px; height: 14px; }
   .demo .tab span { overflow: hidden; text-overflow: ellipsis; }
   .demo .tab.small { width: 118px; }
+  .demo .tab.tiny { width: 84px; }
+  .demo .row.dim { opacity: .4; filter: grayscale(1); }
+  .mode { border: 0; margin: -4px 0 0 46px; padding: 0 0 12px; }
+  .mode legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+  .mode label { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; }
+  .mode label input { margin: 3px 0 0; }
+  .mode label span span { display: block; color: var(--muted); font-size: 12.5px; }
+  .mode .demo { margin: 6px 0 0; padding: 0; }
+  .mode .demo .lbl { width: 118px; }
+  [hidden] { display: none !important; }
   .opt.locked { cursor: default; }
   .opt.locked > * { opacity: .45; }
   .opt.locked input { cursor: default; }
@@ -52,6 +62,10 @@
   input[type=text] { background: var(--chip); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; min-width: 0; }
   button.emojibtn { background: var(--chip); color: var(--fg); min-width: 60px; padding: 3px 10px; font-size: 18px; line-height: 1.3; border: 1px solid var(--line); }
   button.emojibtn.auto { opacity: .55; }
+  button.emojibtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  button.emojibtn svg { width: 18px; height: 18px; }
+  button.tabbtn { min-width: 46px; color: var(--muted); }
+  #repoIconsDemo { margin: 0 0 6px; }
   .hint.err { color: #f85149; }
   h3.subhead { font-size: 13px; margin: 18px 0 2px; }
   .tag { color: var(--muted); font-size: 11.5px; margin-left: 8px; }
@@ -71,6 +85,13 @@
 
   <label class="opt"><input type="checkbox" id="statusFavicon"><span><b>Status icon in the tab</b>
     <span>Replaces the GitHub icon on issue and pull request pages with the state symbol: green open, purple closed or merged, red closed PR, gray draft or not planned.</span></span></label>
+  <fieldset class="mode" id="tabIconModeBox" hidden><legend>Tab icon on issue and PR pages</legend>
+    <label><input type="radio" name="tabIconMode" value="status"><span><b>Status symbol</b>
+      <span>Issue and PR pages show the state symbol. All other pages of a repository (code, actions, lists) show its tab icon.</span></span></label>
+    <label><input type="radio" name="tabIconMode" value="badge"><span><b>Repository icon with status badge</b>
+      <span>The repository's tab icon on every page, on issue and PR pages with the state symbol as a badge in the corner. At 16 pixels the badge is small.</span></span></label>
+    <p class="hint" style="margin:4px 0 0">Only repositories with a tab icon of their own are affected; you choose it under Repository icons below.</p>
+  </fieldset>
   <label class="opt"><input type="checkbox" id="projectIcon"><span><b>Project status instead of issue state</b>
     <span>For an open issue that is in a GitHub project, the tab shows its project status (for example Todo, In progress, In review) instead of the plain green circle. Needs the status icon above. Issues without a project keep the normal symbol.</span></span></label>
   <label class="opt"><input type="checkbox" id="repoIcon"><span><b>Repository icon in the tab title</b>
@@ -81,13 +102,14 @@
     <span>Shows a small button in the corner of repository pages. It shows the repository's symbol, and a click lets you choose or remove it right there, without coming back to this page.</span></span></label>
 
   <h2>Repository icons</h2>
-  <p class="hint">Only repositories you choose a symbol for get one. All others keep their tab title as it is.</p>
+  <p class="hint">Each repository can have a tab icon (a Lucide icon or one or two letters in a colour) that replaces the GitHub icon on its pages, and an emoji for the tab title. Only repositories you choose one for get it; all others keep their tab as it is.</p>
   <div id="repos"></div>
-  <form id="repoAdd"><input type="text" id="addRepo" placeholder="owner/repo"><button type="button" class="emojibtn auto" id="addPick" title="Choose a symbol">🙂</button><button id="addBtn" disabled>Add</button></form>
+  <form id="repoAdd"><input type="text" id="addRepo" placeholder="owner/repo"><button type="button" class="emojibtn auto" id="addPick" title="Choose a tab icon or symbol">🙂</button><button id="addBtn" disabled>Add</button></form>
   <p class="hint" id="addMsg" style="min-height:1.4em;margin:0"></p>
   <p class="hint">The form is for repositories that are not open in a tab right now. The button suggests a symbol from the name when it finds one.</p>
 
   <script src="shared.js"></script>
+  <script src="lucide.js"></script>
   <script src="picker.js"></script>
   <script src="options.js"></script>
 </body>

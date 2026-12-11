@@ -1,5 +1,6 @@
 // Content script on github.com: replaces the tab icon of issue and PR pages with the state octicon in a
-// bright colour, so the state stays readable in narrow tab strips. Needs shared.js (OCTICONS, OCTICON_STATE).
+// bright colour, so the state stays readable in narrow tab strips, and the tab icon of a repository with the icon or
+// monogram chosen for it. Needs shared.js (OCTICONS, OCTICON_STATE, tab icon functions) and lucide.js.
 
 const FAVICON_ID = 'tab-sweeper-favicon';
 const FAVICON_COLOR = {
@@ -12,6 +13,8 @@ const STATE_ICON = {
 
 let enabled = false; // opt-in, see options page
 let projectIcon = false; // opt-in: show the project status of an open issue instead of its state
+let tabIcons = {}; // icon or monogram per repository (repoTabIcons); it has no switch of its own
+let tabIconMode = 'status'; // issue and PR pages: 'status' shows the state symbol, 'badge' the repository icon with it as a badge
 let hidden = null; // the page's own icon links, kept while ours is shown
 
 function ourLink() { return document.getElementById(FAVICON_ID); }
@@ -52,18 +55,28 @@ function projectSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${icon.getAttribute('viewBox') || '0 0 16 16'}" fill="${color}">${inner}</svg>`;
 }
 
+function stateSvg(item, state) {
+  const project = projectIcon && item.kind === 'issue' && state === 'open' ? projectSvg() : null;
+  if (project) return project;
+  const name = STATE_ICON[state] || (item.kind === 'pull' ? 'git-pull-request' : 'issue-opened');
+  const paths = OCTICONS[name].map(d => `<path d="${d}"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="${FAVICON_COLOR[state]}">${paths}</svg>`;
+}
+
+const showSvg = svg => show('data:image/svg+xml,' + encodeURIComponent(svg));
+
+// Pages without a state (code, actions, lists), or with the status icon off: the repository's own tab icon, if any.
+// Issue and PR pages: the state symbol, or in the badge mode the repository icon with the state as a badge.
 function update() {
   if (!chrome.runtime?.id) return; // extension was reloaded: this copy is orphaned
   const item = parseItem(location.href);
+  const repo = item?.repo || repoOfUrl(location.href);
+  const own = repo ? tabIconOf(repo, tabIcons) : null;
   const { octicon } = item && enabled ? readPageState() : {};
   const state = OCTICON_STATE[octicon];
-  if (!state) return restore();
-  const own = projectIcon && item.kind === 'issue' && state === 'open' ? projectSvg() : null;
-  if (own) return show('data:image/svg+xml,' + encodeURIComponent(own));
-  const name = STATE_ICON[state] || (item.kind === 'pull' ? 'git-pull-request' : 'issue-opened');
-  const paths = OCTICONS[name].map(d => `<path d="${d}"/>`).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="${FAVICON_COLOR[state]}">${paths}</svg>`;
-  show('data:image/svg+xml,' + encodeURIComponent(svg));
+  if (!state) return own ? showSvg(tabIconSvg(own)) : restore();
+  const status = stateSvg(item, state);
+  showSvg(own && tabIconMode === 'badge' ? tabIconWithBadge(own, status) : status);
 }
 
 // GitHub navigates without reloading and fills in the state late, so watch the head and the page.
@@ -72,9 +85,14 @@ const schedule = () => { clearTimeout(timer); timer = setTimeout(update, 150); }
 new MutationObserver(schedule).observe(document.head, { childList: true, subtree: true });
 new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
 
-chrome.storage.sync.get({ statusFavicon: false, projectIcon: false }).then(v => { enabled = v.statusFavicon; projectIcon = v.projectIcon; update(); });
+chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoTabIcons: {}, tabIconMode: 'status' }).then(v => {
+  enabled = v.statusFavicon; projectIcon = v.projectIcon; tabIcons = v.repoTabIcons || {}; tabIconMode = v.tabIconMode;
+  update();
+});
 chrome.storage.onChanged.addListener(c => {
   if (c.statusFavicon) enabled = c.statusFavicon.newValue === true;
   if (c.projectIcon) projectIcon = c.projectIcon.newValue === true;
-  if (c.statusFavicon || c.projectIcon) update();
+  if (c.repoTabIcons) tabIcons = c.repoTabIcons.newValue || {};
+  if (c.tabIconMode) tabIconMode = c.tabIconMode.newValue || 'status';
+  if (c.statusFavicon || c.projectIcon || c.repoTabIcons || c.tabIconMode) update();
 });

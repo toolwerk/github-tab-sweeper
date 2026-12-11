@@ -124,6 +124,90 @@ const isEmojiSymbol = s => {
 };
 const cleanIcons = icons => Object.fromEntries(Object.entries(icons || {}).filter(([, v]) => isEmojiSymbol(v)));
 
+// Tab icon per repository (storage key repoTabIcons, "owner/repo" lower case): a Lucide icon "i:<name>:<colour>" or a
+// monogram "m:<one or two characters>:<colour>". Kept apart from repoIcons (the emoji in the title), because older
+// versions drop every entry of repoIcons that is not an emoji, also through sync.
+// Own colours, each readable on a light (#ffffff) and a dark (#1f1f23) tab strip.
+const TAB_COLORS = {
+  red: '#e5484d', orange: '#e8710a', amber: '#c08400', lime: '#5f9e1a', green: '#2f9e44', teal: '#0f9b8e',
+  cyan: '#1a8fbf', blue: '#3b7ddd', indigo: '#6b63e6', violet: '#9b59d9', pink: '#d6409f', slate: '#7a8494',
+};
+const MONOGRAM_MAX = 2;
+
+// { kind: 'icon', name, color } or { kind: 'monogram', text, color }, or null for anything else (unknown icon or colour,
+// empty or too long monogram, an emoji in it). Such entries are ignored, never deleted: a newer version may know them.
+function parseTabIcon(v) {
+  if (typeof v !== 'string') return null;
+  const first = v.indexOf(':'), last = v.lastIndexOf(':');
+  if (first !== 1 || last <= first) return null;
+  const kind = v[0], body = v.slice(2, last), color = v.slice(last + 1);
+  if (!Object.hasOwn(TAB_COLORS, color)) return null;
+  if (kind === 'i') {
+    return typeof LUCIDE !== 'undefined' && Object.hasOwn(LUCIDE, body) ? { kind: 'icon', name: body, color } : null;
+  }
+  if (kind === 'm') {
+    const g = [...new Intl.Segmenter().segment(body.trim())].map(s => s.segment);
+    // No emoji, spaces or control and direction marks, and at most a few code points per character (no "Zalgo" text).
+    // Flags (regional indicators) and keycaps are emoji outside Extended_Pictographic.
+    const emoji = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3|\uFE0F/u;
+    if (!g.length || g.length > MONOGRAM_MAX || g.some(s => emoji.test(s) || /\s|\p{C}/u.test(s) || [...s].length > 3)) return null;
+    return { kind: 'monogram', text: g.join(''), color };
+  }
+  return null;
+}
+
+const tabIconValue = spec => spec.kind === 'icon' ? `i:${spec.name}:${spec.color}` : `m:${spec.text}:${spec.color}`;
+const tabIconOf = (repo, tabIcons) => parseTabIcon((tabIcons || {})[repo.toLowerCase()]);
+
+const xmlEscape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// The elements of the tab icon on a 24x24 grid as [tag, attributes, children or text].
+function tabIconParts(spec) {
+  const color = TAB_COLORS[spec.color];
+  if (spec.kind === 'icon') {
+    return [['g', { fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+      LUCIDE[spec.name].n.map(([tag, attrs]) => [tag, attrs])]];
+  }
+  const size = [...new Intl.Segmenter().segment(spec.text)].length > 1 ? 13.5 : 17;
+  return [
+    ['rect', { x: 0, y: 0, width: 24, height: 24, rx: 4, fill: color, 'fill-opacity': '.22' }],
+    ['text', { x: 12, y: 12.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, 'font-weight': 700,
+      'font-size': size, 'font-family': 'system-ui, sans-serif' }, spec.text],
+  ];
+}
+
+const partsToString = parts => parts.map(([tag, attrs, kids]) =>
+  `<${tag}${Object.entries(attrs).map(([k, v]) => ` ${k}="${xmlEscape(v)}"`).join('')}>`
+  + (Array.isArray(kids) ? partsToString(kids) : kids === undefined ? '' : xmlEscape(kids)) + `</${tag}>`).join('');
+const tabIconInner = spec => partsToString(tabIconParts(spec));
+
+// The tab icon as an SVG document (for a data: URL).
+function tabIconSvg(spec) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${tabIconInner(spec)}</svg>`;
+}
+
+// The tab icon as an <svg> element, built without innerHTML (GitHub pages may enforce Trusted Types).
+function tabIconNode(spec) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const build = ([tag, attrs, kids]) => {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (Array.isArray(kids)) e.append(...kids.map(build)); else if (kids !== undefined) e.textContent = kids;
+    return e;
+  };
+  return build(['svg', { viewBox: '0 0 24 24', class: 'tabicon' }, tabIconParts(spec)]);
+}
+
+// The tab icon with a status symbol (an SVG document, any viewBox) as a badge of 9 of 16 px in the lower right corner.
+// The icon is cut out in a circle behind the badge, so the badge stays readable on it.
+function tabIconWithBadge(spec, statusSvg) {
+  const s = 13.5, at = 24 - s, cx = at + s / 2;
+  const badge = statusSvg.replace(/^<svg\b/, `<svg x="${at}" y="${at}" width="${s}" height="${s}"`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><mask id="cut">`
+    + `<rect width="24" height="24" fill="#fff"/><circle cx="${cx}" cy="${cx}" r="${s / 2 + 1.5}" fill="#000"/></mask></defs>`
+    + `<g mask="url(#cut)">${tabIconInner(spec)}</g>${badge}</svg>`;
+}
+
 // "owner/repo" of any github.com page that belongs to a repository (code, actions, pull request list, ...), else null.
 // First path segments that are GitHub's own pages and not an owner are skipped.
 const NOT_AN_OWNER = new Set(['settings', 'orgs', 'organizations', 'users', 'notifications', 'marketplace', 'explore', 'topics',
