@@ -165,7 +165,7 @@ function tabIconParts(spec) {
     return [['g', { fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
       LUCIDE[spec.name].n.map(([tag, attrs]) => [tag, attrs])]];
   }
-  const size = [...new Intl.Segmenter().segment(spec.text)].length > 1 ? 12 : 16;
+  const size = [...new Intl.Segmenter().segment(spec.text)].length > 1 ? 13.5 : 17;
   return [
     ['rect', { x: 0, y: 0, width: 24, height: 24, rx: 4, fill: color, 'fill-opacity': '.22' }],
     ['text', { x: 12, y: 12.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, 'font-weight': 700,
