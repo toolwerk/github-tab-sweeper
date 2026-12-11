@@ -13,6 +13,6 @@ Tab Sweeper for GitHub does not collect, store or transmit any data.
 - Only if you switch it on in the settings: a small button in the corner of repository pages that opens the symbol picker. It is part of the extension, shows nothing from GitHub and sends nothing anywhere.
 - It closes the tabs you confirm in the popup. It never closes tabs on its own.
 
-No data leaves your browser. There is no server, no analytics, no tracking and no third-party code apart from the bundled Lucide icon data. The only things it stores are your settings (on/off switches, the choice for issue and pull request pages, and the tab icons and symbols you pick for repositories), in your browser's own extension storage.
+No data leaves your browser. There is no server, no analytics, no tracking and no third-party code apart from the bundled Lucide icon data. The only things it stores are your settings (on/off switches, the choice for issue and pull request pages, and the tab icons and symbols you pick for repositories), in your browser's own extension storage. If sync is on in your browser, the browser copies them to your other devices through your browser account; the extension itself sends them nowhere.
 
 Questions: open an issue at https://github.com/toolwerk/github-tab-sweeper/issues
