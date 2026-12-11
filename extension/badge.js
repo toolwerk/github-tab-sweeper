@@ -1,10 +1,10 @@
-// Content script on github.com: a small button in the corner of repository pages that shows the symbol of the
-// repository and opens the picker, so a symbol can be chosen without leaving GitHub. Opt-in (pageButton).
-// Needs shared.js and picker.js.
+// Content script on github.com: a small button in the corner of repository pages that shows the tab icon or symbol of
+// the repository and opens the picker, so both can be chosen without leaving GitHub. Opt-in (pageButton).
+// Needs shared.js, lucide.js and picker.js.
 (() => {
   const ID = 'tab-sweeper-badge';
   document.getElementById(ID)?.remove(); // the button of a copy from before an extension reload
-  let cfg = { pageButton: false, repoIcons: {} };
+  let cfg = { pageButton: false, repoIcons: {}, repoTabIcons: {} };
   let host = null, btn = null, repo = null;
 
   const dark = () => {
@@ -19,6 +19,13 @@
     await chrome.storage.sync.set({ repoIcons });
   }
 
+  async function saveTabIcon(value) {
+    const { repoTabIcons = {} } = await chrome.storage.sync.get({ repoTabIcons: {} });
+    const key = repo.toLowerCase();
+    if (value) repoTabIcons[key] = value; else delete repoTabIcons[key];
+    await chrome.storage.sync.set({ repoTabIcons });
+  }
+
   function build() {
     host = document.createElement('div'); host.id = ID;
     host.style.cssText = 'all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483000;';
@@ -31,10 +38,13 @@
       button.dark { --bg: #2a2a30; --line: #3f3f48; }
       button:hover { transform: scale(1.08); }
       button.none { opacity: .55; } button.none:hover { opacity: 1; }
-      button:focus-visible { outline: 2px solid #2f81f7; outline-offset: 2px; }` }), btn);
+      button:focus-visible { outline: 2px solid #2f81f7; outline-offset: 2px; }
+      svg { width: 20px; height: 20px; }` }), btn);
     btn.onclick = () => {
       const own = cfg.repoIcons[repo.toLowerCase()];
-      SymbolPicker.open(btn, save, suggest(repo), { dark: dark(), onRemove: own ? () => save('') : null });
+      const tabIcon = cfg.repoTabIcons[repo.toLowerCase()];
+      SymbolPicker.open(btn, save, suggest(repo), { dark: dark(), onRemove: own ? () => save('') : null,
+        tabIcon, onPickTabIcon: saveTabIcon, onRemoveTabIcon: () => saveTabIcon('') });
     };
     document.documentElement.append(host);
   }
@@ -47,9 +57,10 @@
     repo = r;
     if (!host?.isConnected) build();
     const own = cfg.repoIcons[r.toLowerCase()];
-    btn.textContent = own || '🙂';
-    btn.className = (own ? '' : 'none ') + (dark() ? 'dark' : '');
-    btn.title = own ? `Symbol for ${r}: click to change` : `Choose a symbol for ${r}`;
+    const tabIcon = tabIconOf(r, cfg.repoTabIcons);
+    if (tabIcon) btn.replaceChildren(tabIconNode(tabIcon)); else btn.textContent = own || '🙂';
+    btn.className = (own || tabIcon ? '' : 'none ') + (dark() ? 'dark' : '');
+    btn.title = own || tabIcon ? `Symbol for ${r}: click to change` : `Choose a symbol for ${r}`;
   }
 
   // GitHub navigates without reloading, so watch the head (the title changes with every page).
@@ -61,6 +72,7 @@
   chrome.storage.onChanged.addListener(c => {
     if (c.pageButton) cfg.pageButton = c.pageButton.newValue === true;
     if (c.repoIcons) cfg.repoIcons = c.repoIcons.newValue || {};
+    if (c.repoTabIcons) cfg.repoTabIcons = c.repoTabIcons.newValue || {};
     update();
   });
 })();
