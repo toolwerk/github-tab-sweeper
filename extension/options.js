@@ -156,8 +156,8 @@ function updateAdd() {
     : had || hadTab ? 'This repository already has a tab icon or symbol. Choose another one with the button and click Update to replace it.'
     : ok && !sym && !addTabIcon() ? 'No suggestion for this name. Choose a tab icon or symbol with the 🙂 button.' : '';
   markMatch();
-  const tab = parseTabIcon(addTabIcon());
-  addPick.replaceChildren(...(tab ? [tabIconNode(tab)] : []), ...(sym || !tab ? [sym || '🙂'] : []));
+  const tabSpec = parseTabIcon(addTabIcon());
+  addPick.replaceChildren(...(tabSpec ? [tabIconNode(tabSpec)] : []), ...(sym || !tabSpec ? [sym || '🙂'] : []));
   addPick.classList.toggle('auto', !addChoice && !addTabChoice);
 }
 addRepo.oninput = updateAdd;
