@@ -78,11 +78,12 @@ const SymbolPicker = (() => {
     const f = closed; closed = null; f?.();
   }
 
-  // open(anchor, onPick, suggestion, { dark, onRemove, onClose, tabIcon, onPickTabIcon, onRemoveTabIcon }): under the
+  // open(anchor, onPick, suggestion, { dark, onRemove, onClose, tabIcon, onPickTabIcon, onRemoveTabIcon, startTab }): under the
   // anchor, or above it when there is no room. A second click on the anchor closes it again.
   // Emoji: paste or type any emoji into the search box to use one that is not in the grid.
   // With onPickTabIcon there are three tabs: Icons and Monogram choose the tab icon (a value for repoTabIcons, see
-  // shared.js), Emoji the symbol in the title. It starts on the tab of the current tab icon, else on Emoji.
+  // shared.js), Emoji the symbol in the title. It starts on startTab ('icons', 'emoji', 'monogram'), else on the tab of
+  // the current tab icon, else on Emoji.
   function open(anchor, onPick, suggestion, opts = {}) {
     const same = anchorEl === anchor;
     close();
@@ -237,7 +238,7 @@ const SymbolPicker = (() => {
       tabs.append(b);
     }
     box.append(tabs, body);
-    const first = show(current ? (current.kind === 'monogram' ? 'monogram' : 'icons') : 'emoji');
+    const first = show(opts.startTab || (current ? (current.kind === 'monogram' ? 'monogram' : 'icons') : 'emoji'));
     (document.body || document.documentElement).append(host);
     place();
     first.focus.focus();
