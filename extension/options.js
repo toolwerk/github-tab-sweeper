@@ -136,20 +136,25 @@ updateAdd();
 const svgIcon = (paths, color) =>
   `<svg viewBox="0 0 16 16" fill="${color}">${paths.map(d => `<path d="${d}"/>`).join('')}</svg>`;
 const oct = (name, color) => svgIcon(OCTICONS[name], color);
-const PLAIN_ICON = '<svg viewBox="0 0 16 16" fill="currentColor" opacity=".45"><circle cx="8" cy="8" r="7"/></svg>';
-const PROJECT_ICON = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="hsl(135, 55%, 65%)" stroke-width="1.5"/>'
-  + '<path d="M8 3.5a4.5 4.5 0 0 1 0 9Z" fill="hsl(135, 55%, 65%)"/></svg>';
+// GitHub's own tab icon, as the "without" rows show it.
+const GITHUB_ICON = oct('mark-github', 'currentColor');
+// The project status icons as GitHub draws them in the header badge (Todo, In progress), in the colour favicon.js derives.
+const PROJECT_COLOR = 'hsl(124, 50%, 65%)';
+const TODO_ICON = oct('issue-opened', PROJECT_COLOR);
+const PROGRESS_ICON = svgIcon(['M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0', 'M8 3a5 5 0 0 1 5 5 .75.75 0 0 1-1.5 0A3.5 3.5 0 0 0 8 4.5.75.75 0 0 1 8 3'], PROJECT_COLOR);
+const PROJECT_TABS = [['No project', null], ['Todo', TODO_ICON], ['In progress', PROGRESS_ICON]];
 const TITLE = 'Fix login error on the settings page · Issue #42 · acme/web';
 const PR_TITLE = 'Add dark mode · Pull Request #57 · acme/web';
-const tab = (icon, title) => `<div class="tab">${icon}<span>${title}</span></div>`;
+const tab = (icon, title, cls = '') => `<div class="tab ${cls}">${icon}<span>${title}</span></div>`;
 const page = button => `<div class="page"><i></i>${button ? '<b>🌀</b>' : ''}</div>`;
 
 const DEMOS = {
-  statusFavicon: [tab(PLAIN_ICON, TITLE) + tab(PLAIN_ICON, PR_TITLE),
+  statusFavicon: [tab(GITHUB_ICON, TITLE) + tab(GITHUB_ICON, PR_TITLE),
     tab(oct('issue-opened', GREEN[0]), TITLE) + tab(oct('git-merge', PURPLE[0]), PR_TITLE)],
-  projectIcon: [tab(oct('issue-opened', GREEN[0]), TITLE), tab(PROJECT_ICON, TITLE)],
-  repoIcon: [tab(PLAIN_ICON, TITLE), tab(PLAIN_ICON, '🌀 ' + TITLE)],
-  titleNumber: [tab(PLAIN_ICON, TITLE), tab(PLAIN_ICON, '#42 ' + TITLE)],
+  projectIcon: [PROJECT_TABS.map(([title]) => tab(oct('issue-opened', GREEN[0]), title, 'small')).join(''),
+    PROJECT_TABS.map(([title, icon]) => tab(icon || oct('issue-opened', GREEN[0]), title, 'small')).join('')],
+  repoIcon: [tab(GITHUB_ICON, TITLE), tab(GITHUB_ICON, '🌀 ' + TITLE)],
+  titleNumber: [tab(GITHUB_ICON, TITLE), tab(GITHUB_ICON, '#42 ' + TITLE)],
   pageButton: [page(false), page(true)],
 };
 
@@ -161,13 +166,23 @@ for (const [id, [without, withIt]] of Object.entries(DEMOS)) {
   document.getElementById(id).closest('label').after(demo);
 }
 const showDemo = id => document.getElementById(id + 'Demo').classList.toggle('off', !document.getElementById(id).checked);
+// The project status replaces the status icon, so it only works while that one is on. Its stored value stays.
+function lockProject() {
+  const project = document.getElementById('projectIcon');
+  project.disabled = !document.getElementById('statusFavicon').checked;
+  project.closest('label').classList.toggle('locked', project.disabled);
+  project.closest('label').title = project.disabled ? 'Turn on "Status icon in the tab" first' : '';
+  document.getElementById('projectIconDemo').classList.toggle('locked', project.disabled);
+}
 
 for (const id of SWITCHES) {
-  document.getElementById(id).onchange = e => { chrome.storage.sync.set({ [id]: e.target.checked }); showDemo(id); };
+  document.getElementById(id).onchange = e => { chrome.storage.sync.set({ [id]: e.target.checked }); showDemo(id); lockProject(); };
 }
+lockProject(); // locked until the stored settings say otherwise
 
 chrome.storage.sync.get({ statusFavicon: false, projectIcon: false, repoIcon: false, titleNumber: false, pageButton: false, repoIcons: {} }).then(async v => {
   for (const id of SWITCHES) { document.getElementById(id).checked = v[id]; showDemo(id); }
+  lockProject();
   repoIcons = cleanIcons(v.repoIcons); // older versions allowed text
   if (Object.keys(repoIcons).length !== Object.keys(v.repoIcons).length) await chrome.storage.sync.set({ repoIcons });
   updateAdd(); // the browser may have restored a repository into the form
@@ -192,4 +207,5 @@ chrome.tabs.onUpdated.addListener((id, info) => { if (info.url || info.status ==
 chrome.storage.onChanged.addListener(c => {
   if (c.repoIcons) { repoIcons = cleanIcons(c.repoIcons.newValue); renderRepos(); updateAdd(); }
   for (const id of SWITCHES) if (c[id]) { document.getElementById(id).checked = c[id].newValue === true; showDemo(id); }
+  if (c.statusFavicon) lockProject();
 });
