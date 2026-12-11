@@ -270,7 +270,7 @@ async function initHere() {
   };
   document.getElementById('hrepo').textContent = repo;
   btn.onclick = () => {
-    document.body.style.minHeight = '380px'; // room for the picker
+    document.body.style.minHeight = '440px'; // room for the picker with its tabs, colours and grid
     SymbolPicker.open(btn, save, suggest(repo), {
       onClose: () => { document.body.style.minHeight = ''; },
       onRemove: repoIcons[key] ? () => save('') : null,
