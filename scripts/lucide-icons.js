@@ -1,6 +1,8 @@
 // Writes extension/lucide.js: a fixed selection of Lucide icons (ISC, partly Feather MIT, see
 // extension/THIRD_PARTY_LICENSES.txt) with their search words, so the extension ships them and never loads icons
 // from the network. Run with `npm run lucide` after changing NAMES or the lucide-static version.
+// After a version change, also update the version and, if it changed, the licence text in
+// extension/THIRD_PARTY_LICENSES.txt by hand: this script only writes lucide.js.
 const fs = require('fs');
 const path = require('path');
 

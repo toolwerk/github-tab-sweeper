@@ -94,6 +94,8 @@ npm run package
 npm run lucide        # nach einer Änderung an der Icon-Auswahl oder der Version von lucide-static
 ```
 
+Nach einem Wechsel der Version von `lucide-static` die Versionsangabe und gegebenenfalls den Lizenztext in `extension/THIRD_PARTY_LICENSES.txt` von Hand nachziehen; `npm run lucide` schreibt nur `extension/lucide.js`.
+
 Die Icons liegen fest im Paket, die Erweiterung lädt nichts aus dem Netz.
 
 Nach einer Änderung an `extension/` die Erweiterung unter `brave://extensions` neu laden.
