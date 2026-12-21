@@ -61,7 +61,8 @@
   .muted { color: var(--muted); font-size: 12px; padding: 8px 6px; }
   details { margin: 2px 6px 4px; }
   details summary { color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 0; }
-  footer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  #closeNote { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
   button { background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
   button:not(:disabled):hover { filter: brightness(1.15); }
   button:not(:disabled):active { filter: brightness(.95); }
@@ -81,7 +82,8 @@
     <details id="unknownBox" hidden><summary>Undetected (kept open)</summary><div id="unknown"></div></details>
   </main>
   <footer>
-    <button id="close" disabled>Close</button>
+    <p id="closeNote" role="status" hidden></p>
+    <button id="close" aria-describedby="closeNote" disabled>Close</button>
     <button id="rescan" class="secondary" title="Reload all GitHub issue and PR tabs, then scan again">Reload &amp; rescan</button>
     <button id="settings" class="secondary" style="margin-left:auto" title="Tab icon, repository icons and tab title">Settings</button>
   </footer>

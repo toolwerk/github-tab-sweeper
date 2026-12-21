@@ -106,6 +106,8 @@ function busy(text) {
   document.getElementById('count').textContent = text;
   document.getElementById('summary').hidden = true;
   document.getElementById('unknownBox').hidden = true;
+  document.getElementById('closeNote').hidden = true;
+  document.getElementById('closeNote').textContent = '';
   document.getElementById('close').textContent = 'Close';
   document.getElementById('close').disabled = true;
   document.getElementById('rescan').disabled = true;
@@ -147,7 +149,7 @@ async function render() {
   }
   if (!groups.length) {
     list.append(Object.assign(document.createElement('div'), {
-      className: 'muted', textContent: `Nothing to close among ${current.size} GitHub issue and PR tabs.`,
+      className: 'muted', textContent: 'No completed issues or PRs to close.',
     }));
   }
   const ubox = document.getElementById('unknownBox');
@@ -157,24 +159,32 @@ async function render() {
   update();
 }
 
-function selectedTabs() {
-  const keys = [...document.querySelectorAll('#list input[data-key]:checked')].map(c => c.dataset.key);
-  return keys.flatMap(k => current.get(k).tabs.map(t => t.id));
+function selectedItems() {
+  return [...document.querySelectorAll('#list input[data-key]:checked')].map(c => current.get(c.dataset.key));
+}
+
+function itemLabel(items) {
+  if (items.length !== 1) return 'issues and PRs';
+  return items[0].kind === 'issue' ? 'issue' : 'PR';
 }
 
 function update() {
-  const n = selectedTabs().length;
+  const items = selectedItems();
+  const n = items.reduce((total, item) => total + item.tabs.length, 0);
   const btn = document.getElementById('close');
   btn.textContent = `Close ${n} tab${n === 1 ? '' : 's'}`;
   btn.disabled = n === 0;
+  const note = document.getElementById('closeNote');
+  note.hidden = n === items.length;
+  note.textContent = note.hidden ? '' : `${n} open tabs for ${items.length} selected ${itemLabel(items)}.`;
   renderSummary();
 }
 
-// Header: "8 of 11 done" plus a count per state with its icon.
+// The header and chips count each issue or PR once.
 function renderSummary() {
   const items = [...current.values()];
   const done = items.filter(i => DONE.has(i.state));
-  document.getElementById('count').textContent = items.length ? `${done.length} of ${items.length} done` : '';
+  document.getElementById('count').textContent = items.length ? `${done.length} of ${items.length} ${itemLabel(items)} done` : '';
   const order = [
     ['closed', 'issue', 'closed'], ['not-planned', 'issue', 'not planned'],
     ['merged', 'pull', 'merged'], ['pr-closed', 'pull', 'PR closed'],
@@ -210,7 +220,7 @@ function waitLoaded(tabId) {
 document.getElementById('list').addEventListener('change', update);
 
 document.getElementById('close').onclick = async () => {
-  await chrome.tabs.remove(selectedTabs());
+  await chrome.tabs.remove(selectedItems().flatMap(item => item.tabs.map(tab => tab.id)));
   render();
 };
 
